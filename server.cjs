@@ -97,6 +97,10 @@ app.post('/api/backtest', async (req, res) => {
   }
 });
 
+app.get('/', (req, res) => {
+  res.json({ status: 'Stocklyser API Service Online', timestamp: new Date() });
+});
+
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
 });
