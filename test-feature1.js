@@ -55,10 +55,12 @@ async function runFeature1Tests() {
   console.log(`   ✓ getChart passed: NVDA returned ${chart.candles.length} candles. Last close: $${lastCandle.close}`);
 
   const search = await searchSymbols('Tesla');
-  if (!Array.isArray(search) || search.length === 0 || !search.some(s => s.symbol === 'TSLA')) {
+  if (!Array.isArray(search.results)
+    || search.results.length === 0
+    || !search.results.some(s => s.symbol === 'TSLA')) {
     throw new Error('searchSymbols Tesla failed');
   }
-  console.log(`   ✓ searchSymbols passed: Found ${search.length} matches, including TSLA`);
+  console.log(`   ✓ searchSymbols passed: Found ${search.results.length} matches, including TSLA`);
 
   console.log('--- ALL FEATURE 1 TESTS PASSED SUCCESSFULLY! ---');
 }

@@ -4,28 +4,56 @@
  * with in-memory caching and resilient error handling.
  */
 
-const cache = new Map();
+const { createTtlCache } = require('./marketCache.cjs');
+
+function positiveIntegerFromEnv(name, fallback) {
+  const parsed = Number(process.env[name]);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function nonNegativeIntegerFromEnv(name, fallback) {
+  const parsed = Number(process.env[name]);
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+function ttlSecondsFromEnv(name, fallback) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+const cache = createTtlCache({
+  maxEntries: positiveIntegerFromEnv('MARKET_CACHE_MAX_ENTRIES', 500),
+});
 
 function getCached(key) {
-  const item = cache.get(key);
-  if (!item) return null;
-  if (Date.now() > item.expiresAt) {
-    cache.delete(key);
-    return null;
-  }
-  return item.data;
+  return cache.getFreshEntry(key)?.value ?? null;
 }
 
 function setCache(key, data, ttlSeconds = 30) {
-  cache.set(key, {
-    data,
-    expiresAt: Date.now() + ttlSeconds * 1000,
-  });
+  cache.set(key, data, ttlSeconds * 1000);
+}
+
+function getChartTtlSeconds(range, interval) {
+  const intradayIntervals = new Set(['1m', '2m', '5m', '15m', '30m', '60m', '1h']);
+  if (intradayIntervals.has(interval)) {
+    return ttlSecondsFromEnv('MARKET_CHART_INTRADAY_TTL_SECONDS', 15);
+  }
+
+  const longRanges = new Set(['1y', '2y', '5y', '10y', 'max']);
+  if (longRanges.has(range)) {
+    return ttlSecondsFromEnv('MARKET_CHART_LONG_TTL_SECONDS', 300);
+  }
+  return ttlSecondsFromEnv('MARKET_CHART_SHORT_TTL_SECONDS', 60);
 }
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 
-async function fetchFromYahoo(url, maxRetries = 2) {
+async function fetchFromYahoo(
+  url,
+  maxRetries = nonNegativeIntegerFromEnv('MARKET_UPSTREAM_MAX_RETRIES', 2),
+) {
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -61,96 +89,103 @@ async function fetchFromYahoo(url, maxRetries = 2) {
 async function getChart(symbol, range = '1mo', interval = '1d') {
   const cleanSymbol = symbol.trim().toUpperCase();
   const cacheKey = `chart:${cleanSymbol}:${range}:${interval}`;
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
 
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cleanSymbol)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
-  const data = await fetchFromYahoo(url);
+  const result = await cache.getOrLoad(
+    cacheKey,
+    getChartTtlSeconds(range, interval) * 1000,
+    async () => {
+      const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cleanSymbol)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
+      const data = await fetchFromYahoo(url);
 
-  if (!data?.chart?.result || data.chart.result.length === 0) {
-    throw new Error(data?.chart?.error?.description || `No chart data found for symbol ${cleanSymbol}`);
-  }
+      if (!data?.chart?.result || data.chart.result.length === 0) {
+        throw new Error(data?.chart?.error?.description || `No chart data found for symbol ${cleanSymbol}`);
+      }
 
-  const result = data.chart.result[0];
-  const meta = result.meta || {};
-  const timestamps = result.timestamp || [];
-  const quote = result.indicators?.quote?.[0] || {};
+      const chartResult = data.chart.result[0];
+      const meta = chartResult.meta || {};
+      const timestamps = chartResult.timestamp || [];
+      const quote = chartResult.indicators?.quote?.[0] || {};
 
-  const opens = quote.open || [];
-  const highs = quote.high || [];
-  const lows = quote.low || [];
-  const closes = quote.close || [];
-  const volumes = quote.volume || [];
+      const opens = quote.open || [];
+      const highs = quote.high || [];
+      const lows = quote.low || [];
+      const closes = quote.close || [];
+      const volumes = quote.volume || [];
 
-  const candles = [];
-  const isIntraday = interval === '1m' || interval === '2m' || interval === '5m' || interval === '15m' || interval === '30m' || interval === '60m' || interval === '1h';
+      const candles = [];
+      const isIntraday = interval === '1m' || interval === '2m' || interval === '5m' || interval === '15m' || interval === '30m' || interval === '60m' || interval === '1h';
 
-  for (let i = 0; i < timestamps.length; i++) {
-    const o = opens[i];
-    const h = highs[i];
-    const l = lows[i];
-    const c = closes[i];
-    const v = volumes[i] || 0;
+      for (let i = 0; i < timestamps.length; i++) {
+        const o = opens[i];
+        const h = highs[i];
+        const l = lows[i];
+        const c = closes[i];
+        const v = volumes[i] || 0;
 
-    // Filter out null or incomplete candles (holidays, gaps)
-    if (o == null || h == null || l == null || c == null) continue;
+        // Filter out null or incomplete candles (holidays, gaps)
+        if (o == null || h == null || l == null || c == null) continue;
 
-    // lightweight-charts expects UNIX seconds for intraday, or 'YYYY-MM-DD' for daily+
-    let timeVal;
-    if (isIntraday) {
-      timeVal = timestamps[i];
-    } else {
-      const d = new Date(timestamps[i] * 1000);
-      timeVal = d.toISOString().split('T')[0];
-    }
+        // lightweight-charts expects UNIX seconds for intraday, or 'YYYY-MM-DD' for daily+
+        let timeVal;
+        if (isIntraday) {
+          timeVal = timestamps[i];
+        } else {
+          const d = new Date(timestamps[i] * 1000);
+          timeVal = d.toISOString().split('T')[0];
+        }
 
-    candles.push({
-      time: timeVal,
-      open: Number(o.toFixed(2)),
-      high: Number(h.toFixed(2)),
-      low: Number(l.toFixed(2)),
-      close: Number(c.toFixed(2)),
-      volume: v,
-    });
-  }
+        candles.push({
+          time: timeVal,
+          open: Number(o.toFixed(2)),
+          high: Number(h.toFixed(2)),
+          low: Number(l.toFixed(2)),
+          close: Number(c.toFixed(2)),
+          volume: v,
+        });
+      }
 
-  // Deduplicate and sort by time
-  const uniqueCandles = [];
-  const seenTimes = new Set();
-  for (const candle of candles) {
-    if (!seenTimes.has(candle.time)) {
-      seenTimes.add(candle.time);
-      uniqueCandles.push(candle);
-    }
-  }
+      // Deduplicate and sort by time
+      const uniqueCandles = [];
+      const seenTimes = new Set();
+      for (const candle of candles) {
+        if (!seenTimes.has(candle.time)) {
+          seenTimes.add(candle.time);
+          uniqueCandles.push(candle);
+        }
+      }
 
-  const formattedMeta = {
-    symbol: meta.symbol || cleanSymbol,
-    name: meta.longName || meta.shortName || cleanSymbol,
-    currency: meta.currency || 'USD',
-    exchange: meta.exchangeName || 'US',
-    price: meta.regularMarketPrice ?? (uniqueCandles[uniqueCandles.length - 1]?.close || 0),
-    previousClose: meta.chartPreviousClose || meta.previousClose || 0,
-    change: meta.fulldayChange ?? Number(((meta.regularMarketPrice || 0) - (meta.chartPreviousClose || 0)).toFixed(2)),
-    changePercent: meta.regularMarketChangePercent ?? Number((((meta.regularMarketPrice - meta.chartPreviousClose) / meta.chartPreviousClose) * 100).toFixed(2)),
-    dayHigh: meta.regularMarketDayHigh || 0,
-    dayLow: meta.regularMarketDayLow || 0,
-    volume: meta.regularMarketVolume || 0,
-    fiftyTwoWeekHigh: meta.fiftyTwoWeekHigh || 0,
-    fiftyTwoWeekLow: meta.fiftyTwoWeekLow || 0,
-    range,
-    interval,
-    lastUpdated: new Date().toISOString(),
-    source: 'Real-time & Delayed Yahoo Finance Market API',
+      const formattedMeta = {
+        symbol: meta.symbol || cleanSymbol,
+        name: meta.longName || meta.shortName || cleanSymbol,
+        currency: meta.currency || 'USD',
+        exchange: meta.exchangeName || 'US',
+        price: meta.regularMarketPrice ?? (uniqueCandles[uniqueCandles.length - 1]?.close || 0),
+        previousClose: meta.chartPreviousClose || meta.previousClose || 0,
+        change: meta.fulldayChange ?? Number(((meta.regularMarketPrice || 0) - (meta.chartPreviousClose || 0)).toFixed(2)),
+        changePercent: meta.regularMarketChangePercent ?? Number((((meta.regularMarketPrice - meta.chartPreviousClose) / meta.chartPreviousClose) * 100).toFixed(2)),
+        dayHigh: meta.regularMarketDayHigh || 0,
+        dayLow: meta.regularMarketDayLow || 0,
+        volume: meta.regularMarketVolume || 0,
+        fiftyTwoWeekHigh: meta.fiftyTwoWeekHigh || 0,
+        fiftyTwoWeekLow: meta.fiftyTwoWeekLow || 0,
+        range,
+        interval,
+        lastUpdated: new Date().toISOString(),
+        source: 'Real-time & Delayed Yahoo Finance Market API',
+      };
+
+      return {
+        meta: formattedMeta,
+        candles: uniqueCandles,
+      };
+    },
+  );
+
+  return {
+    ...result.value,
+    stale: result.stale,
+    cachedAt: result.cachedAt,
   };
-
-  const payload = {
-    meta: formattedMeta,
-    candles: uniqueCandles,
-  };
-
-  setCache(cacheKey, payload, isIntraday ? 15 : 60);
-  return payload;
 }
 
 /**
@@ -158,33 +193,46 @@ async function getChart(symbol, range = '1mo', interval = '1d') {
  */
 async function getQuote(symbol) {
   const chartData = await getChart(symbol, '1d', '1d');
-  return chartData.meta;
+  return {
+    ...chartData.meta,
+    stale: chartData.stale,
+    cachedAt: chartData.cachedAt,
+  };
 }
 
 /**
  * Search ticker symbols with autocomplete.
  */
 async function searchSymbols(query) {
-  if (!query || query.trim().length === 0) return [];
+  if (!query || query.trim().length === 0) {
+    return { results: [], stale: false, cachedAt: new Date().toISOString() };
+  }
   const cleanQ = query.trim();
   const cacheKey = `search:${cleanQ.toLowerCase()}`;
-  const cached = getCached(cacheKey);
-  if (cached) return cached;
 
-  const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(cleanQ)}&quotesCount=8&newsCount=0`;
-  const data = await fetchFromYahoo(url);
+  const result = await cache.getOrLoad(
+    cacheKey,
+    ttlSecondsFromEnv('MARKET_SEARCH_TTL_SECONDS', 300) * 1000,
+    async () => {
+      const url = `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(cleanQ)}&quotesCount=8&newsCount=0`;
+      const data = await fetchFromYahoo(url);
 
-  const quotes = (data.quotes || [])
-    .filter(q => q.quoteType === 'EQUITY' || q.quoteType === 'ETF')
-    .map(q => ({
-      symbol: q.symbol,
-      name: q.shortname || q.longname || q.symbol,
-      exchange: q.exchange,
-      type: q.quoteType,
-    }));
+      return (data.quotes || [])
+        .filter(q => q.quoteType === 'EQUITY' || q.quoteType === 'ETF')
+        .map(q => ({
+          symbol: q.symbol,
+          name: q.shortname || q.longname || q.symbol,
+          exchange: q.exchange,
+          type: q.quoteType,
+        }));
+    },
+  );
 
-  setCache(cacheKey, quotes, 300);
-  return quotes;
+  return {
+    results: result.value,
+    stale: result.stale,
+    cachedAt: result.cachedAt,
+  };
 }
 
 /**
@@ -420,5 +468,6 @@ module.exports = {
   getPopularQuotes,
   compareSymbols,
   getSectorHeatmap,
+  clearMarketCache: () => cache.clear(),
 };
 

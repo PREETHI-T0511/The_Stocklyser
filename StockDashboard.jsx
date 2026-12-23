@@ -25,6 +25,7 @@ export default function StockDashboard() {
   const [symbol, setSymbol] = useState('AAPL');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [searchCachedAt, setSearchCachedAt] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
   const [timeframe, setTimeframe] = useState(TIMEFRAMES[2]); // Default 1M
   const [chartType, setChartType] = useState('candlestick'); // 'candlestick' | 'line'
@@ -77,14 +78,16 @@ export default function StockDashboard() {
   useEffect(() => {
     if (!searchQuery.trim() || searchQuery.trim().length < 1) {
       setSearchResults([]);
+      setSearchCachedAt(null);
       return;
     }
 
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const results = await fetchApi(`/api/market/search?q=${encodeURIComponent(searchQuery)}`);
-        setSearchResults(results);
+        const result = await fetchApi(`/api/market/search?q=${encodeURIComponent(searchQuery)}`);
+        setSearchResults(result.results);
+        setSearchCachedAt(result.stale ? result.cachedAt : null);
       } catch (err) {
         console.error('Search error:', err);
       } finally {
@@ -369,6 +372,11 @@ export default function StockDashboard() {
 
           {searchResults.length > 0 && (
             <div className="search-dropdown">
+              {searchCachedAt && (
+                <div role="status" className="search-item-name">
+                  Showing cached results from {new Date(searchCachedAt).toLocaleString()}
+                </div>
+              )}
               {searchResults.map(item => (
                 <div
                   key={item.symbol}
@@ -407,6 +415,11 @@ export default function StockDashboard() {
         <div className="error-banner">
           <p>⚠️ {error}</p>
           <button onClick={() => fetchData(symbol, timeframe)}>Retry Loading</button>
+        </div>
+      )}
+      {chartData?.stale && (
+        <div role="status" className="error-banner">
+          Showing cached market data from {new Date(chartData.cachedAt).toLocaleString()}.
         </div>
       )}
 
