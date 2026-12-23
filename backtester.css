@@ -221,6 +221,36 @@
   overflow-x: auto;
 }
 .equity-chart-wrapper svg { display: block; }
+.equity-chart {
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  aspect-ratio: 48 / 17;
+}
+.chart-grid-line {
+  stroke: rgba(136, 145, 168, 0.16);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-line,
+.benchmark-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-line { stroke: #3b82f6; }
+.benchmark-line { stroke: #f59e0b; stroke-dasharray: 6 4; }
+.chart-dates {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #6b7fa8;
+  font-size: 0.7rem;
+  margin-top: 8px;
+}
+.chart-dates span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Trades table */
 .trades-card {

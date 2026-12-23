@@ -7,7 +7,7 @@ const { createUserStateRouter } = require('./routes/userState.cjs');
 const { getChart, searchSymbols } = require('./marketService.cjs');
 const { generateGroundedResearch } = require('./aiResearchService.cjs');
 const { getNewsAndSentiment } = require('./newsAndSentimentService.cjs');
-const { runSMACrossoverBacktest } = require('./backtestService.cjs');
+const { runStrategyBacktest } = require('./backtestService.cjs');
 
 const COOKIE_NAME = 'stocklyser_session';
 
@@ -123,7 +123,8 @@ function createApp({
   });
 
   app.post('/api/backtest', (req, res) => {
-    const { shortPeriod = 5, longPeriod = 20, initialCapital = 10000 } = req.body;
+    const body = req.body || {};
+    const toNumber = (value, fallback) => (value === undefined ? fallback : Number(value));
     const mockCandles = Array.from({ length: 120 }, (_, index) => {
       const date = new Date();
       date.setDate(date.getDate() - (120 - index));
@@ -139,7 +140,18 @@ function createApp({
     });
 
     try {
-      res.json(runSMACrossoverBacktest(mockCandles, shortPeriod, longPeriod, initialCapital));
+      res.json(runStrategyBacktest(mockCandles, {
+        strategy: body.strategy || 'sma',
+        shortPeriod: toNumber(body.shortPeriod, 5),
+        longPeriod: toNumber(body.longPeriod, 20),
+        rsiPeriod: toNumber(body.rsiPeriod, 14),
+        oversoldThreshold: toNumber(body.oversoldThreshold, 30),
+        overboughtThreshold: toNumber(body.overboughtThreshold, 70),
+        fastPeriod: toNumber(body.fastPeriod, 12),
+        slowPeriod: toNumber(body.slowPeriod, 26),
+        signalPeriod: toNumber(body.signalPeriod, 9),
+        initialCapital: toNumber(body.initialCapital, 10000),
+      }));
     } catch (error) {
       res.status(400).json({ error: error.message || 'Failed to execute backtest' });
     }
