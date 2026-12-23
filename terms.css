@@ -23,6 +23,19 @@
     height:800px;
  padding-left:400px;
     padding-right:400px;}
+#termsBody{
+    min-height:calc(100vh - 70px);
+    height:auto;
+    padding:100px 24px 40px;
+    display:flex;
+    justify-content:center;
+    box-sizing:border-box;
+}
+#termsBody #content{
+    width:min(100%, 600px);
+    height:fit-content;
+    text-align:center;
+}
 #content,#about_content{
     background-color: rgb(238, 238, 238);
     padding:20px;
