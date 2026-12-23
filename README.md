@@ -108,7 +108,14 @@ npm start
 
 ## Backend API Endpoints
 
-| Method | Endpoint  | Description                         | Request Body                     |
-| ------ | --------- | ----------------------------------- | -------------------------------- |
-| `POST` | `/signUp` | Register a new user with hashed pass | `{ "email": "...", "password": "..." }` |
-| `POST` | `/login`  | Authenticate an existing user       | `{ "email": "...", "password": "..." }` |
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| `GET` | `/` | Backend health status |
+| `GET` | `/api/market/chart/:symbol` | Historical chart data; optional `range` and `interval` query parameters |
+| `GET` | `/api/market/search?q=...` | Search ticker symbols |
+| `GET` | `/api/stocks/candles` | Sample candlestick data |
+| `POST` | `/api/ai/research` | Generate grounded stock research |
+| `GET` | `/api/news/sentiment?symbol=...` | News sentiment and earnings data |
+| `POST` | `/api/backtest` | Run an SMA crossover backtest |
+
+The login and sign-up forms currently have no matching backend endpoints.

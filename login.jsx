@@ -1,7 +1,7 @@
 
 import './login.css';
 import  { useState } from 'react';
-import axios from 'axios';
+import { fetchApi } from './api.js';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -19,19 +19,23 @@ function Login_page(){
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post('http://localhost:5000/login', {
-        email: formData.email,
-        password: formData.password,
+      const data = await fetchApi('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
       });
       localStorage.setItem("loggedIn", "true");
-      localStorage.setItem("userEmail", res.data.email);
+      localStorage.setItem("userEmail", data.email);
 
       
-      alert(res.data.message); 
+      alert(data.message);
       navigate('/');  
     } catch (err) {
       console.error(err);
-      alert("Error: " + (err.response?.data?.error || err.message));
+      alert("Error: " + err.message);
     }
   };
 

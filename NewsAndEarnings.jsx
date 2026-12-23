@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { fetchApi } from './api.js';
 
 export default function NewsAndEarnings({ symbol = 'AAPL' }) {
   const [data, setData] = useState(null);
@@ -8,8 +9,7 @@ export default function NewsAndEarnings({ symbol = 'AAPL' }) {
     async function fetchSentiment() {
       setLoading(true);
       try {
-        const res = await fetch(`/api/news/sentiment?symbol=${symbol}`);
-        const result = await res.json();
+        const result = await fetchApi(`/api/news/sentiment?symbol=${encodeURIComponent(symbol)}`);
         setData(result);
       } catch (err) {
         console.error('Error loading news sentiment:', err);

@@ -1,6 +1,6 @@
 import React,{useState} from 'react';
 
-import axios from "axios";
+import { fetchApi } from './api.js';
 import './login.css';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom'; 
@@ -29,17 +29,21 @@ function SignUp_page(){
         
 
 
-      const res=await axios.post('http://localhost:5000/signUp', {
-      email: formData.email,
-      password: formData.password,
-    });
+      const data = await fetchApi('/signUp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
 
 
-        alert(res.data.message);
+        alert(data.message);
         window.location.reload();
       }catch (err) {
         console.error(err);
-        alert("Error: " + (err.response?.data?.error || err.message));
+        alert("Error: " + err.message);
 }
 
       

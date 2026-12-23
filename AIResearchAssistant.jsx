@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { fetchApi } from './api.js';
 
 export default function AIResearchAssistant() {
   const [symbol, setSymbol] = useState('AAPL');
@@ -10,12 +11,11 @@ export default function AIResearchAssistant() {
     setLoading(true);
     setReport(null);
     try {
-      const res = await fetch('/api/ai/research', {
+      const data = await fetchApi('/api/ai/research', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ symbol, query })
       });
-      const data = await res.json();
       setReport(data);
     } catch (err) {
       console.error(err);

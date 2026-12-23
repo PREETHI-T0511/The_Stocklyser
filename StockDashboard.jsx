@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createChart, ColorType, CrosshairMode } from 'lightweight-charts';
-import axios from 'axios';
+import { fetchApi } from './api.js';
 import {
   calculateSMA,
   calculateEMA,
@@ -56,14 +56,14 @@ export default function StockDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(
-        `http://localhost:5000/api/market/chart/${sym}?range=${tf.range}&interval=${tf.interval}`
+      const data = await fetchApi(
+        `/api/market/chart/${encodeURIComponent(sym)}?range=${encodeURIComponent(tf.range)}&interval=${encodeURIComponent(tf.interval)}`
       );
-      setChartData(response.data);
-      setQuote(response.data.meta);
+      setChartData(data);
+      setQuote(data.meta);
     } catch (err) {
       console.error('Error fetching stock data:', err);
-      setError(err.response?.data?.error || err.message || 'Failed to retrieve market data');
+      setError(err.message || 'Failed to retrieve market data');
     } finally {
       setLoading(false);
     }
@@ -83,8 +83,8 @@ export default function StockDashboard() {
     const timer = setTimeout(async () => {
       setIsSearching(true);
       try {
-        const res = await axios.get(`http://localhost:5000/api/market/search?q=${encodeURIComponent(searchQuery)}`);
-        setSearchResults(res.data);
+        const results = await fetchApi(`/api/market/search?q=${encodeURIComponent(searchQuery)}`);
+        setSearchResults(results);
       } catch (err) {
         console.error('Search error:', err);
       } finally {

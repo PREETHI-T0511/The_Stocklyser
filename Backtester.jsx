@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { fetchApi } from './api.js';
 
 export default function Backtester() {
   const [shortPeriod, setShortPeriod] = useState(5);
@@ -10,12 +11,11 @@ export default function Backtester() {
   const handleRunBacktest = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/backtest', {
+      const data = await fetchApi('/api/backtest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ shortPeriod: Number(shortPeriod), longPeriod: Number(longPeriod), initialCapital: Number(initialCapital) }),
       });
-      const data = await res.json();
       setResults(data);
     } catch (err) {
       console.error('Backtest request failed:', err);
