@@ -47,8 +47,6 @@ function SignUp_page(){
            <div id="signUpBody">
            <div id="information">
             <p id="welcome">Get a Free Account!</p>
-            By registering you agree to the <a>Terms of Use</a>.
-             <br></br>
              <br></br>
               Created  an account?
               <br></br> <Link to="/login" id="signUp">Login</Link>

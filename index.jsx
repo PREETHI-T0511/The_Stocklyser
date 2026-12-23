@@ -15,8 +15,6 @@ import CommoditiesPage from './CommoditiesPage';
 import Homepage from './homepage';
 import Login_page from './login';
 import SignUp_page from './signUp';
-import Terms from './terms';
-import AboutUs from './aboutUs';
 import Gold from './gold';
 import Silver from './silver';
 import Bitcoin from './Bitcoin';
@@ -55,8 +53,6 @@ function RenderAll() {
         <Route path="/home-legacy" element={<Homepage />} />
         <Route path="/login" element={<Login_page />} />
         <Route path="/signUp" element={<SignUp_page />} />
-        <Route path="/aboutUs" element={<AboutUs />} />
-        <Route path="/terms" element={<Terms />} />
         <Route path="/gold" element={<Gold />} />
         <Route path="/silver" element={<Silver />} />
         <Route path="/Bitcoin" element={<Bitcoin />} />

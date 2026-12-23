@@ -16,8 +16,6 @@ const NAV_ITEMS = [
   { path: '/portfolio-risk', label: 'Portfolio Risk', icon: 'risk' },
   { path: '/screener', label: 'Screener', icon: 'screener' },
   { path: '/commodities', label: 'Commodities', icon: 'commodities' },
-  { path: '/aboutUs', label: 'About', icon: 'about' },
-  { path: '/terms', label: 'Terms', icon: 'terms' },
 ];
 
 function NavIcon({ name }) {
@@ -31,8 +29,6 @@ function NavIcon({ name }) {
     risk: <><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z" /><path d="m8 12 2.5 2.5L16 9" /></>,
     screener: <><path d="M4 5h16M7 12h10m-7 7h4" /><circle cx="8" cy="5" r="1.5" /><circle cx="14" cy="12" r="1.5" /></>,
     commodities: <><path d="M4 18 12 4l8 14H4Z" /><path d="M8 14h8" /></>,
-    about: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
-    terms: <><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5M9 12h6m-6 4h6" /></>,
   };
 
   return (

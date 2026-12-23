@@ -303,16 +303,12 @@ table { color: var(--text-primary); }
 }
 
 #loginHeader,
-#header,
-#termsHeader,
-#AboutUsHeader {
+#header {
   display: none !important;
 }
 
 #loginBody,
-#signUpBody,
-#termsBody,
-#AboutUsBody {
+#signUpBody {
   min-height: calc(100vh - var(--app-shell-height));
   height: auto;
   color: var(--text-primary);
@@ -329,9 +325,7 @@ table { color: var(--text-primary); }
 #information { color: var(--text-muted); }
 #welcome { color: var(--text-primary); }
 
-#fieldset,
-#content,
-#about_content {
+#fieldset {
   color: var(--text-primary);
   background: var(--surface);
   border: 1px solid var(--border-maroon);
@@ -365,24 +359,6 @@ table { color: var(--text-primary); }
   background: var(--emerald-fill);
   border: 1px solid var(--emerald);
 }
-
-#termsBody {
-  justify-content: center;
-  padding-top: calc(var(--app-shell-height) + 24px);
-}
-
-#AboutUsBody {
-  padding: calc(var(--app-shell-height) + 24px) 24px 40px;
-}
-
-#about_content {
-  max-width: 900px;
-  height: auto;
-  margin: 0 auto;
-}
-
-#about_content h1,
-#content h1 { color: var(--text-primary); }
 
 #stocklyser,
 #footer {
@@ -831,16 +807,12 @@ table { color: var(--text-primary); }
 #team,
 #copyright,
 #Theme,
-#content,
-#about_content,
 #information,
 #welcome {
   font-family: var(--font-sans);
 }
 
 #loginHeader,
-#AboutUsHeader,
-#termsHeader,
 #header {
   background: var(--surface);
 }
