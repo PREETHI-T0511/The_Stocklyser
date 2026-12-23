@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { createChart, ColorType, CrosshairMode } from 'lightweight-charts';
+import {
+  createChart,
+  ColorType,
+  CrosshairMode,
+  CandlestickSeries,
+  LineSeries,
+  HistogramSeries,
+} from 'lightweight-charts';
 import { fetchApi } from './api.js';
 import {
   calculateSMA,
@@ -20,6 +27,36 @@ const TIMEFRAMES = [
   { label: '1Y', range: '1y', interval: '1d' },
   { label: '5Y', range: '5y', interval: '1wk' },
 ];
+
+function addCandlestickSeries(chart, options) {
+  if (typeof chart.addCandlestickSeries === 'function') {
+    return chart.addCandlestickSeries(options);
+  }
+  if (typeof chart.addSeries === 'function') {
+    return chart.addSeries(CandlestickSeries, options);
+  }
+  throw new Error('The chart does not support candlestick series');
+}
+
+function addLineSeries(chart, options) {
+  if (typeof chart.addLineSeries === 'function') {
+    return chart.addLineSeries(options);
+  }
+  if (typeof chart.addSeries === 'function') {
+    return chart.addSeries(LineSeries, options);
+  }
+  throw new Error('The chart does not support line series');
+}
+
+function addHistogramSeries(chart, options) {
+  if (typeof chart.addHistogramSeries === 'function') {
+    return chart.addHistogramSeries(options);
+  }
+  if (typeof chart.addSeries === 'function') {
+    return chart.addSeries(HistogramSeries, options);
+  }
+  throw new Error('The chart does not support histogram series');
+}
 
 export default function StockDashboard() {
   const [symbol, setSymbol] = useState('AAPL');
@@ -140,7 +177,7 @@ export default function StockDashboard() {
     // 1. Candlestick or Line Primary Series
     let mainSeries;
     if (chartType === 'candlestick') {
-      mainSeries = chart.addCandlestickSeries({
+      mainSeries = addCandlestickSeries(chart, {
         upColor: '#22c55e',
         downColor: '#ef4444',
         borderUpColor: '#22c55e',
@@ -150,7 +187,7 @@ export default function StockDashboard() {
       });
       mainSeries.setData(chartData.candles);
     } else {
-      mainSeries = chart.addLineSeries({
+      mainSeries = addLineSeries(chart, {
         color: '#3b82f6',
         lineWidth: 2,
       });
@@ -161,7 +198,7 @@ export default function StockDashboard() {
 
     // 2. Volume Series Overlay at bottom
     if (showVolume) {
-      const volumeSeries = chart.addHistogramSeries({
+      const volumeSeries = addHistogramSeries(chart, {
         color: '#3b82f6',
         priceFormat: { type: 'volume' },
         priceScaleId: '', // overlay
@@ -185,7 +222,7 @@ export default function StockDashboard() {
     if (showSMA20) {
       const smaData = calculateSMA(chartData.candles, 20);
       if (smaData.length > 0) {
-        const smaSeries = chart.addLineSeries({
+        const smaSeries = addLineSeries(chart, {
           color: '#38bdf8',
           lineWidth: 2,
           title: 'SMA 20',
@@ -197,7 +234,7 @@ export default function StockDashboard() {
     if (showSMA50) {
       const sma50Data = calculateSMA(chartData.candles, 50);
       if (sma50Data.length > 0) {
-        const sma50Series = chart.addLineSeries({
+        const sma50Series = addLineSeries(chart, {
           color: '#f59e0b',
           lineWidth: 2,
           title: 'SMA 50',
@@ -209,7 +246,7 @@ export default function StockDashboard() {
     if (showSMA200) {
       const sma200Data = calculateSMA(chartData.candles, 200);
       if (sma200Data.length > 0) {
-        const sma200Series = chart.addLineSeries({
+        const sma200Series = addLineSeries(chart, {
           color: '#a855f7',
           lineWidth: 2,
           title: 'SMA 200',
@@ -221,7 +258,7 @@ export default function StockDashboard() {
     if (showEMA20) {
       const emaData = calculateEMA(chartData.candles, 20);
       if (emaData.length > 0) {
-        const emaSeries = chart.addLineSeries({
+        const emaSeries = addLineSeries(chart, {
           color: '#10b981',
           lineWidth: 2,
           title: 'EMA 20',
@@ -233,9 +270,9 @@ export default function StockDashboard() {
     if (showBollinger) {
       const bb = calculateBollingerBands(chartData.candles, 20, 2);
       if (bb.middle.length > 0) {
-        const upperSeries = chart.addLineSeries({ color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Upper' });
-        const midSeries = chart.addLineSeries({ color: 'rgba(6, 182, 212, 0.3)', lineWidth: 1, lineStyle: 2, title: 'BB Mid' });
-        const lowerSeries = chart.addLineSeries({ color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Lower' });
+        const upperSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Upper' });
+        const midSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.3)', lineWidth: 1, lineStyle: 2, title: 'BB Mid' });
+        const lowerSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Lower' });
 
         upperSeries.setData(bb.upper);
         midSeries.setData(bb.middle);
@@ -311,7 +348,7 @@ export default function StockDashboard() {
 
     rsiChartInstanceRef.current = rsiChart;
 
-    const rsiSeries = rsiChart.addLineSeries({
+    const rsiSeries = addLineSeries(rsiChart, {
       color: '#f43f5e',
       lineWidth: 2,
       title: 'RSI (14)',
@@ -322,8 +359,8 @@ export default function StockDashboard() {
 
     // Overbought (70) and Oversold (30) reference lines
     if (rsiData.length > 0) {
-      const line70 = rsiChart.addLineSeries({ color: 'rgba(239, 68, 68, 0.5)', lineWidth: 1, lineStyle: 2 });
-      const line30 = rsiChart.addLineSeries({ color: 'rgba(34, 197, 94, 0.5)', lineWidth: 1, lineStyle: 2 });
+      const line70 = addLineSeries(rsiChart, { color: 'rgba(239, 68, 68, 0.5)', lineWidth: 1, lineStyle: 2 });
+      const line30 = addLineSeries(rsiChart, { color: 'rgba(34, 197, 94, 0.5)', lineWidth: 1, lineStyle: 2 });
       line70.setData(rsiData.map(d => ({ time: d.time, value: 70 })));
       line30.setData(rsiData.map(d => ({ time: d.time, value: 30 })));
     }
