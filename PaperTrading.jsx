@@ -1,23 +1,85 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PaperAccount } from './paperTradingStore';
+import { fetchApi } from './api.js';
+import { useAuth } from './AuthContext';
 
-const globalAccount = new PaperAccount(100000);
+const GUEST_ACCOUNT_KEY = 'stocklyser.paperTrading.guest';
+const GUEST_USER_ID = 'guest';
 
 export default function PaperTrading() {
+  const { user, isLoading: authLoading } = useAuth();
   const [symbol, setSymbol] = useState('AAPL');
   const [shares, setShares] = useState(10);
   const [orderType, setOrderType] = useState('MARKET');
   const [side, setSide] = useState('BUY');
   const [limitPrice, setLimitPrice] = useState(180);
   const [currentPrice] = useState(175.50);
-  const [summary, setSummary] = useState(globalAccount.getPortfolioSummary({ AAPL: 175.50 }));
+  const [account, setAccount] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [version, setVersion] = useState(0);
+  const [loadedUserId, setLoadedUserId] = useState(null);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const savingRef = useRef(false);
+  const activeUserIdRef = useRef(user?.id || GUEST_USER_ID);
+  activeUserIdRef.current = user?.id || GUEST_USER_ID;
 
-  const handlePlaceOrder = (e) => {
+  useEffect(() => {
+    let active = true;
+    const userId = user?.id || GUEST_USER_ID;
+    setIsHydrated(false);
+    setLoadedUserId(null);
+    setError('');
+
+    if (authLoading) return () => { active = false; };
+
+    async function hydrateAccount() {
+      try {
+        let nextAccount;
+        let nextVersion = 0;
+        if (user) {
+          const result = await fetchApi('/api/paper-trading');
+          nextAccount = result.state
+            ? PaperAccount.fromSnapshot(result.state)
+            : new PaperAccount();
+          nextVersion = result.version;
+        } else {
+          const saved = localStorage.getItem(GUEST_ACCOUNT_KEY);
+          nextAccount = saved
+            ? PaperAccount.fromSnapshot(JSON.parse(saved))
+            : new PaperAccount();
+        }
+
+        if (!active) return;
+        setAccount(nextAccount);
+        setVersion(nextVersion);
+        setSummary(nextAccount.getPortfolioSummary({ AAPL: 175.50 }));
+        setLoadedUserId(userId);
+        setIsHydrated(true);
+      } catch (loadError) {
+        if (active) setError(`Could not load portfolio: ${loadError.message}`);
+      }
+    }
+
+    hydrateAccount();
+    return () => { active = false; };
+  }, [user?.id, authLoading]);
+
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setError('');
+
+    const userId = user?.id || GUEST_USER_ID;
+    if (!isHydrated || loadedUserId !== userId || !account) {
+      setError('Portfolio is still loading. Please try again.');
+      return;
+    }
+    if (savingRef.current) return;
+
+    const nextAccount = PaperAccount.fromSnapshot(account.toSnapshot());
     try {
-      globalAccount.placeOrder({
+      nextAccount.placeOrder({
         symbol,
         type: orderType,
         side,
@@ -25,9 +87,45 @@ export default function PaperTrading() {
         limitPrice: Number(limitPrice),
         currentPrice,
       });
-      setSummary(globalAccount.getPortfolioSummary({ [symbol]: currentPrice }));
-    } catch (err) {
-      setError(err.message);
+
+      const state = nextAccount.toSnapshot();
+      if (!user) {
+        localStorage.setItem(GUEST_ACCOUNT_KEY, JSON.stringify(state));
+        setAccount(nextAccount);
+        setSummary(nextAccount.getPortfolioSummary({ [symbol]: currentPrice }));
+        return;
+      }
+
+      savingRef.current = true;
+      setIsSaving(true);
+      const saved = await fetchApi('/api/paper-trading', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version, state }),
+      });
+      if (activeUserIdRef.current === userId) {
+        setAccount(nextAccount);
+        setSummary(nextAccount.getPortfolioSummary({ [symbol]: currentPrice }));
+        setVersion(saved.version);
+      }
+    } catch (orderError) {
+      if (activeUserIdRef.current === userId && orderError.status === 409 && user) {
+        try {
+          const latest = await fetchApi('/api/paper-trading');
+          const latestAccount = PaperAccount.fromSnapshot(latest.state);
+          setAccount(latestAccount);
+          setSummary(latestAccount.getPortfolioSummary({ AAPL: 175.50 }));
+          setVersion(latest.version);
+          setError('Portfolio changed elsewhere. It has been reloaded; please retry your order.');
+        } catch (reloadError) {
+          setError(`Portfolio changed elsewhere and could not be reloaded: ${reloadError.message}`);
+        }
+      } else {
+        setError(orderError.message);
+      }
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -35,6 +133,10 @@ export default function PaperTrading() {
     <div style={{ padding: '20px', backgroundColor: '#141e30', color: '#fff', borderRadius: '8px' }}>
       <h2>Paper Trading Simulator</h2>
 
+      {(!isHydrated || authLoading) && <p aria-live="polite">Loading portfolio…</p>}
+      {!authLoading && !user && <p>Guest mode: portfolio is saved only in this browser.</p>}
+      {isSaving && <p aria-live="polite">Saving portfolio…</p>}
+      {summary && (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginBottom: '20px' }}>
         <div style={{ backgroundColor: '#243b55', padding: '15px', borderRadius: '6px' }}>
           <small>Virtual Cash</small>
@@ -51,6 +153,7 @@ export default function PaperTrading() {
           </h3>
         </div>
       </div>
+      )}
 
       {error && <div style={{ color: '#f44336', marginBottom: '15px' }}>{error}</div>}
 
@@ -68,14 +171,14 @@ export default function PaperTrading() {
         {orderType === 'LIMIT' && (
           <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} placeholder="Limit Price" style={{ padding: '8px' }} />
         )}
-        <button type="submit" style={{ padding: '8px 20px', cursor: 'pointer', backgroundColor: side === 'BUY' ? '#4caf50' : '#f44336', color: '#fff', border: 'none' }}>
+        <button type="submit" disabled={!isHydrated || isSaving} style={{ padding: '8px 20px', cursor: 'pointer', backgroundColor: side === 'BUY' ? '#4caf50' : '#f44336', color: '#fff', border: 'none' }}>
           Submit {side} Order
         </button>
       </form>
 
       <h3>Open Positions</h3>
       <ul>
-        {Object.entries(summary.positions).map(([sym, pos]) => (
+        {Object.entries(summary?.positions || {}).map(([sym, pos]) => (
           <li key={sym}>{sym}: {pos.shares} shares @ Avg Price ${pos.avgPrice}</li>
         ))}
       </ul>

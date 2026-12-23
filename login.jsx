@@ -1,16 +1,15 @@
 
 import './login.css';
 import  { useState } from 'react';
-import { fetchApi } from './api.js';
 import { useNavigate } from 'react-router-dom';
-
-
-
 import './style.css';
 import { Link } from 'react-router-dom';
+import { useAuth } from './AuthContext';
+
 function Login_page(){
   const [formData, setFormData] = useState({ email: "", password: "" });
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -19,20 +18,9 @@ function Login_page(){
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const data = await fetchApi('/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
-      localStorage.setItem("loggedIn", "true");
-      localStorage.setItem("userEmail", data.email);
-
-      
+      const data = await login(formData);
       alert(data.message);
-      navigate('/');  
+      navigate('/');
     } catch (err) {
       console.error(err);
       alert("Error: " + err.message);

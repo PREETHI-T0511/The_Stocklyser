@@ -1,22 +1,30 @@
-const configuredApiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD
-    ? 'https://the-stocklyser.onrender.com'
-    : 'http://localhost:5000');
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL || '';
 
 export const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, '');
 
-/**
- * Universal fetch wrapper for API endpoints
- */
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 export const fetchApi = async (endpoint, options = {}) => {
   const url = endpoint.startsWith('http') 
     ? endpoint 
     : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     
-  const response = await fetch(url, options);
+  const response = await fetch(url, { ...options, credentials: 'include' });
   if (!response.ok) {
-    throw new Error(`API Request failed with status ${response.status}`);
+    const payload = response.headers.get('content-type')?.includes('application/json')
+      ? await response.json()
+      : null;
+    throw new ApiError(
+      response.status,
+      payload?.error || `API request failed with status ${response.status}`,
+    );
   }
+  if (response.status === 204) return null;
   return response.json();
 };

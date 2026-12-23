@@ -1,14 +1,15 @@
 import React,{useState} from 'react';
 
-import { fetchApi } from './api.js';
 import './login.css';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom'; 
 import './style.css';
-
+import { useAuth } from './AuthContext';
 
 
 function SignUp_page(){
+    const { signup } = useAuth();
+    const navigate = useNavigate();
     const [formData,setFormData]=useState({
         email:"",
         password:"",
@@ -26,27 +27,16 @@ function SignUp_page(){
 
   return;}
       try{
-        
-
-
-      const data = await fetchApi('/signUp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
-
-
-        alert(data.message);
-        window.location.reload();
+    const data = await signup({
+      email: formData.email,
+      password: formData.password,
+    });
+    alert(data.message);
+    navigate('/');
       }catch (err) {
         console.error(err);
         alert("Error: " + err.message);
-}
-
-      
+  }
     };
     return(
         <div>

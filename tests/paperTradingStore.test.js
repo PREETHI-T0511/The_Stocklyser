@@ -30,4 +30,14 @@ describe('Paper Trading Engine Suite', () => {
     expect(summary.cash).toBe(98500 + 800);
     expect(summary.positions['AAPL'].shares).toBe(5);
   });
+
+  test('restores a serialized account without losing its portfolio or history', () => {
+    account.placeOrder({ symbol: 'AAPL', type: 'MARKET', side: 'BUY', shares: 10, currentPrice: 150 });
+
+    const restored = PaperAccount.fromSnapshot(account.toSnapshot());
+
+    expect(restored.getPortfolioSummary({ AAPL: 150 })).toEqual(
+      account.getPortfolioSummary({ AAPL: 150 }),
+    );
+  });
 });

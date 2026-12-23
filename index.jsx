@@ -2,11 +2,14 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import AppNavbar from './AppNavbar';
+import { AuthProvider } from './AuthContext';
 import StockDashboard from './StockDashboard';
 import CompareAndHeatmap from './CompareAndHeatmap';
 import AIResearchAssistant from './AIResearchAssistant';
 import NewsAndEarnings from './NewsAndEarnings';
 import Backtester from './Backtester';
+import PaperTrading from './PaperTrading';
+import Screener from './Screener';
 import CommoditiesPage from './CommoditiesPage';
 import Homepage from './homepage';
 import Login_page from './login';
@@ -21,8 +24,9 @@ import './style.css';
 function RenderAll() {
   return (
     <BrowserRouter>
-      <AppNavbar />
-      <Routes>
+      <AuthProvider>
+        <AppNavbar />
+        <Routes>
         {/* Feature 1: Advanced Interactive Stock Dashboard */}
         <Route path="/" element={<StockDashboard />} />
         <Route path="/stocks" element={<StockDashboard />} />
@@ -38,6 +42,8 @@ function RenderAll() {
 
         {/* Feature 5: Historical Strategy Backtesting */}
         <Route path="/backtest" element={<Backtester />} />
+        <Route path="/paper-trading" element={<PaperTrading />} />
+        <Route path="/screener" element={<Screener />} />
 
         {/* Unified Commodities & Digital Assets */}
         <Route path="/commodities" element={<CommoditiesPage />} />
@@ -51,7 +57,8 @@ function RenderAll() {
         <Route path="/gold" element={<Gold />} />
         <Route path="/silver" element={<Silver />} />
         <Route path="/Bitcoin" element={<Bitcoin />} />
-      </Routes>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

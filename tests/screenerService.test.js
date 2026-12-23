@@ -1,5 +1,10 @@
 import { describe, test, expect } from 'vitest';
-import { filterStocks, evaluateAlerts } from '../screenerService';
+import {
+  createEmptyScreenerState,
+  evaluateAlerts,
+  filterStocks,
+  normalizeScreenerState,
+} from '../screenerService';
 
 describe('Screener & Alert Service Suite', () => {
   const mockUniverse = [
@@ -23,5 +28,23 @@ describe('Screener & Alert Service Suite', () => {
 
     expect(evaluated[0].triggered).toBe(true);
     expect(evaluated[0].triggeredAt).not.toBeNull();
+  });
+
+  test('normalizes persisted watchlist and alert state', () => {
+    const state = normalizeScreenerState({
+      watchlist: ['aapl', 'AAPL'],
+      alerts: [{ id: 'one', symbol: 'msft', condition: 'ABOVE', targetPrice: 400 }],
+    });
+
+    expect(state.watchlist).toEqual(['AAPL']);
+    expect(state.alerts[0].symbol).toBe('MSFT');
+    expect(createEmptyScreenerState()).toEqual({ alerts: [], watchlist: [] });
+  });
+
+  test('rejects invalid alert targets in persisted state', () => {
+    expect(() => normalizeScreenerState({
+      watchlist: [],
+      alerts: [{ id: 'bad', symbol: 'AAPL', condition: 'ABOVE', targetPrice: -1 }],
+    })).toThrow('Invalid price alert');
   });
 });

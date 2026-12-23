@@ -12,6 +12,49 @@ export class PaperAccount {
     this.tradeHistory = [];
   }
 
+  static fromSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)
+      || !Number.isFinite(snapshot.cash)
+      || snapshot.cash < 0
+      || !Number.isFinite(snapshot.initialBalance)
+      || snapshot.initialBalance <= 0
+      || !snapshot.positions
+      || typeof snapshot.positions !== 'object'
+      || Array.isArray(snapshot.positions)
+      || !Array.isArray(snapshot.orders)
+      || !Array.isArray(snapshot.tradeHistory)) {
+      throw new Error('Invalid paper-trading account snapshot');
+    }
+
+    const positionsAreValid = Object.values(snapshot.positions).every((position) => (
+      position
+      && Number.isFinite(position.shares)
+      && position.shares > 0
+      && Number.isFinite(position.avgPrice)
+      && position.avgPrice >= 0
+    ));
+    if (!positionsAreValid) {
+      throw new Error('Invalid paper-trading account snapshot');
+    }
+
+    const account = new PaperAccount(snapshot.initialBalance);
+    account.cash = snapshot.cash;
+    account.positions = JSON.parse(JSON.stringify(snapshot.positions));
+    account.orders = JSON.parse(JSON.stringify(snapshot.orders));
+    account.tradeHistory = JSON.parse(JSON.stringify(snapshot.tradeHistory));
+    return account;
+  }
+
+  toSnapshot() {
+    return JSON.parse(JSON.stringify({
+      cash: this.cash,
+      initialBalance: this.initialBalance,
+      positions: this.positions,
+      orders: this.orders,
+      tradeHistory: this.tradeHistory,
+    }));
+  }
+
   placeOrder({ symbol, type = 'MARKET', side = 'BUY', shares, limitPrice, currentPrice }) {
     if (shares <= 0) throw new Error('Shares must be greater than zero');
     

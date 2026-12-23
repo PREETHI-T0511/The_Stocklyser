@@ -9,6 +9,14 @@ services:
         value: 5000
       - key: NODE_ENV
         value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_COOKIE_SAME_SITE
+        value: lax
 
   - type: web
     name: stocklyser-frontend

@@ -1,30 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import './navbar.css';
+import { useAuth } from './AuthContext';
 
 export default function AppNavbar() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userEmail, setUserEmail] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isLoading, authError, logout } = useAuth();
 
-  useEffect(() => {
-    const logged = localStorage.getItem('isLoggedIn') === 'true' || localStorage.getItem('loggedIn') === 'true';
-    const email = localStorage.getItem('userEmail') || '';
-    setIsLoggedIn(logged);
-    setUserEmail(email);
-  }, [location]);
-
-  const handleLogout = (e) => {
+  const handleLogout = async (e) => {
     e.preventDefault();
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('loggedIn');
-    localStorage.removeItem('userEmail');
-    setIsLoggedIn(false);
-    setUserEmail('');
-    alert('Logged out successfully.');
-    navigate('/');
+    try {
+      await logout();
+      navigate('/');
+    } catch (error) {
+      console.error('Logout failed:', error);
+      alert(`Error: ${error.message}`);
+    }
   };
 
   const navItems = [
@@ -33,6 +26,8 @@ export default function AppNavbar() {
     { path: '/ai-analyst', label: '🤖 AI Analyst' },
     { path: '/news', label: '📰 News & Earnings' },
     { path: '/backtest', label: '📉 Backtester' },
+    { path: '/paper-trading', label: '💼 Paper Trading' },
+    { path: '/screener', label: '🔎 Screener' },
     { path: '/commodities', label: '🪙 Commodities & Crypto' },
     { path: '/aboutUs', label: 'ℹ️ About Us' },
     { path: '/terms', label: '📄 Terms' },
@@ -67,16 +62,17 @@ export default function AppNavbar() {
       </div>
 
       <div className="navbar-auth">
-        {isLoggedIn ? (
+        {authError && <span role="alert">{authError}</span>}
+        {!isLoading && user ? (
           <>
-            <span className="user-email-chip" title={userEmail}>
-              👤 {userEmail || 'Investor'}
+            <span className="user-email-chip" title={user.email}>
+              👤 {user.email}
             </span>
             <button className="btn-nav-logout" onClick={handleLogout}>
               Logout
             </button>
           </>
-        ) : (
+        ) : !isLoading ? (
           <>
             <Link to="/login" className="btn-nav-login">
               Log In
@@ -85,7 +81,7 @@ export default function AppNavbar() {
               Sign Up
             </Link>
           </>
-        )}
+        ) : <span aria-live="polite">Checking session…</span>}
       </div>
     </nav>
   );
