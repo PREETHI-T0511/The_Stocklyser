@@ -36,8 +36,8 @@ function EquityChart({ results }) {
     <div className="chart-card">
       <h3>Equity Curve — Strategy vs. Buy &amp; Hold</h3>
       <div className="chart-legend">
-        <span className="legend-item"><span className="legend-dot" style={{ background: '#3b82f6' }} />{results.strategyName}</span>
-        <span className="legend-item"><span className="legend-dot" style={{ background: '#f59e0b' }} />Buy &amp; Hold</span>
+        <span className="legend-item"><span className="legend-dot strategy-legend-dot" />{results.strategyName}</span>
+        <span className="legend-item"><span className="legend-dot benchmark-legend-dot" />Buy &amp; Hold</span>
       </div>
       <div className="equity-chart-wrapper">
         <svg

@@ -11,7 +11,6 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import Header from "./header";
 
 ChartJS.register(LineElement, CategoryScale, LinearScale, PointElement, Tooltip, Legend);
 
@@ -56,8 +55,8 @@ function GoldDashboard() {
       {
         label: "Gold Price (USD/oz)",
         data: prices,
-        borderColor: "#FFD700",
-        backgroundColor: "rgba(255, 215, 0, 0.2)",
+        borderColor: "#10b981",
+        backgroundColor: "rgba(16, 185, 129, 0.12)",
         tension: 0.3,
         pointRadius: 2,
       },
@@ -67,27 +66,27 @@ function GoldDashboard() {
   const chartOptions = {
     responsive: true,
     scales: {
-      x: { display: true },
-      y: { beginAtZero: false, ticks: { callback: (value) => `$${value}` } },
+      x: { display: true, ticks: { color: '#9ca3af', font: { family: '"SFMono-Regular", Consolas, "Liberation Mono", monospace' } }, grid: { color: '#1e2421' }, border: { color: '#3a141c' } },
+      y: { beginAtZero: false, ticks: { color: '#9ca3af', font: { family: '"SFMono-Regular", Consolas, "Liberation Mono", monospace' }, callback: (value) => `$${value}` }, grid: { color: '#1e2421' }, border: { color: '#3a141c' } },
     },
-    plugins: { legend: { display: true, position: "top" } },
+    plugins: { legend: { display: true, position: "top", labels: { color: '#9ca3af', font: { family: '"SFMono-Regular", Consolas, "Liberation Mono", monospace' } } } },
   };
 
-  const thStyle = { textAlign: "left", backgroundColor: "#E9CECD", padding: "10px", borderBottom: "1px solid #727070ff", width: "40%" };
-  const tdStyle = { padding: "10px", borderBottom: "1px solid #E9CECD", width: "60%" };
+  const thStyle = { textAlign: "left", color: "var(--text-primary)", backgroundColor: "var(--surface)", padding: "10px", borderBottom: "1px solid var(--border-maroon)", width: "40%" };
+  const tdStyle = { color: "var(--text-muted)", backgroundColor: "var(--surface)", padding: "10px", borderBottom: "1px solid var(--border-secondary)", width: "60%" };
   const tableStyle = { marginBottom: "60px" };
 
   const display = (value) => (value !== undefined && value !== null ? value : "-");
 
   return (
-    <div style={{ width: "80%", margin: "auto", marginTop: "20px" }}>
+    <div className="commodity-market-dashboard">
      
 
       {/* Chart Section */}
       <div style={{ textAlign: "center", marginTop: "20px" }}>
         <h2> Real-Time Gold Price (USD)</h2>
         <Line data={chartData} options={chartOptions} />
-        <p style={{ color: "gray", marginTop: "10px" }}>
+        <p style={{ color: "var(--text-muted)", marginTop: "10px" }}>
           Last updated: {lastUpdated || "Loading..."}
         </p>
       </div>
@@ -95,7 +94,7 @@ function GoldDashboard() {
       {/* Table Section */}
       <div style={{ marginTop: "40px" }}>
         <h2 style={{ textAlign: "center" }}> Gold Price Details</h2>
-        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "20px", border: "1px solid #c5c1c1ff;" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "20px", border: "1px solid var(--border-maroon)" }}>
           <tbody style={tableStyle}>
             <tr><th style={thStyle}>Metal</th><td style={tdStyle}>{display(data?.name)}</td></tr>
             <tr><th style={thStyle}>Symbol</th><td style={tdStyle}>{display(data?.symbol)}</td></tr>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { normalizeStockPrices, calculateSectorHeatmap } from './compareUtils';
+import { calculateSectorHeatmap } from './compareUtils';
+import './compareAndHeatmap.css';
 
 const SAMPLE_SECTOR_DATA = [
   { symbol: 'AAPL', name: 'Apple', sector: 'Technology', changePercent: 1.85 },
@@ -16,52 +17,55 @@ export default function CompareAndHeatmap() {
   const groupedSectors = calculateSectorHeatmap(SAMPLE_SECTOR_DATA);
 
   return (
-    <div style={{ padding: '20px', color: '#fff', backgroundColor: '#121212', borderRadius: '8px' }}>
-      <h2>Market Comparisons & Sector Heatmap</h2>
-      
-      <div style={{ marginBottom: '20px' }}>
-        <button 
-          onClick={() => setActiveTab('heatmap')} 
-          style={{ marginRight: '10px', padding: '8px 16px', cursor: 'pointer' }}
+    <main className="terminal-page compare-page-container">
+      <header className="compare-header">
+        <div className="compare-title">
+          <h1>Market Comparisons &amp; Sector Heatmap</h1>
+          <p>Relative performance across selected market sectors.</p>
+        </div>
+      </header>
+
+      <div className="main-mode-tabs">
+        <button
+          type="button"
+          className={`main-mode-tab ${activeTab === 'heatmap' ? 'active' : ''}`}
+          onClick={() => setActiveTab('heatmap')}
         >
           Sector Heatmap
         </button>
       </div>
 
       {activeTab === 'heatmap' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '15px' }}>
+        <div className="sectors-grid">
           {Object.entries(groupedSectors).map(([sectorName, data]) => {
             const avgChange = (data.totalChange / data.count).toFixed(2);
             const isPositive = avgChange >= 0;
-
             return (
-              <div 
-                key={sectorName} 
-                style={{
-                  padding: '15px',
-                  borderRadius: '6px',
-                  backgroundColor: isPositive ? '#1b4332' : '#4a0e17',
-                  border: `1px solid ${isPositive ? '#2d6a4f' : '#800f2f'}`
-                }}
+              <article
+                key={sectorName}
+                className={`sector-tile-card ${isPositive ? 'heatmap-positive' : 'heatmap-negative'}`}
               >
-                <h3>{sectorName}</h3>
-                <p style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
-                  {isPositive ? `+${avgChange}%` : `${avgChange}%`}
-                </p>
-                <hr style={{ borderColor: '#444' }} />
-                {data.stocks.map((s) => (
-                  <div key={s.symbol} style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5px' }}>
-                    <span>{s.symbol}</span>
-                    <span style={{ color: s.changePercent >= 0 ? '#52b788' : '#ff4d6d' }}>
-                      {s.changePercent >= 0 ? `+${s.changePercent}%` : `${s.changePercent}%`}
-                    </span>
-                  </div>
-                ))}
-              </div>
+                <div className="sector-tile-header">
+                  <h2 className="sector-tile-name">{sectorName}</h2>
+                  <span className={`sector-tile-perf ${isPositive ? 'positive' : 'negative'}`}>
+                    {isPositive ? '+' : ''}{avgChange}%
+                  </span>
+                </div>
+                <div className="sector-stocks-list">
+                  {data.stocks.map((stock) => (
+                    <div className="sector-stock-row" key={stock.symbol}>
+                      <span>{stock.symbol}</span>
+                      <span className={stock.changePercent >= 0 ? 'positive' : 'negative'}>
+                        {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </article>
             );
           })}
         </div>
       )}
-    </div>
+    </main>
   );
 }

@@ -130,58 +130,58 @@ export default function PaperTrading() {
   };
 
   return (
-    <div style={{ padding: '20px', backgroundColor: '#141e30', color: '#fff', borderRadius: '8px' }}>
+    <main className="terminal-page paper-trading-page">
       <h2>Paper Trading Simulator</h2>
 
       {(!isHydrated || authLoading) && <p aria-live="polite">Loading portfolio…</p>}
       {!authLoading && !user && <p>Guest mode: portfolio is saved only in this browser.</p>}
       {isSaving && <p aria-live="polite">Saving portfolio…</p>}
       {summary && (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px', marginBottom: '20px' }}>
-        <div style={{ backgroundColor: '#243b55', padding: '15px', borderRadius: '6px' }}>
+      <div className="paper-summary-grid">
+        <div className="paper-summary-card">
           <small>Virtual Cash</small>
           <h3>${summary.cash}</h3>
         </div>
-        <div style={{ backgroundColor: '#243b55', padding: '15px', borderRadius: '6px' }}>
+        <div className="paper-summary-card">
           <small>Total Equity</small>
           <h3>${summary.totalEquity}</h3>
         </div>
-        <div style={{ backgroundColor: '#243b55', padding: '15px', borderRadius: '6px' }}>
+        <div className="paper-summary-card">
           <small>Total Profit / Loss</small>
-          <h3 style={{ color: summary.totalPnl >= 0 ? '#4caf50' : '#f44336' }}>
+          <h3 className={summary.totalPnl >= 0 ? 'positive' : 'negative'}>
             ${summary.totalPnl} ({summary.totalPnlPercent}%)
           </h3>
         </div>
       </div>
       )}
 
-      {error && <div style={{ color: '#f44336', marginBottom: '15px' }}>{error}</div>}
+      {error && <div className="terminal-error" role="alert">{error}</div>}
 
-      <form onSubmit={handlePlaceOrder} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '20px' }}>
-        <input value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} placeholder="Ticker" style={{ padding: '8px' }} />
-        <input type="number" value={shares} onChange={(e) => setShares(e.target.value)} placeholder="Shares" style={{ padding: '8px' }} />
-        <select value={side} onChange={(e) => setSide(e.target.value)} style={{ padding: '8px' }}>
+      <form className="paper-order-form" onSubmit={handlePlaceOrder}>
+        <input value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} placeholder="Ticker" aria-label="Ticker" />
+        <input type="number" value={shares} onChange={(e) => setShares(e.target.value)} placeholder="Shares" aria-label="Shares" />
+        <select value={side} onChange={(e) => setSide(e.target.value)} aria-label="Order side">
           <option value="BUY">BUY</option>
           <option value="SELL">SELL</option>
         </select>
-        <select value={orderType} onChange={(e) => setOrderType(e.target.value)} style={{ padding: '8px' }}>
+        <select value={orderType} onChange={(e) => setOrderType(e.target.value)} aria-label="Order type">
           <option value="MARKET">MARKET</option>
           <option value="LIMIT">LIMIT</option>
         </select>
         {orderType === 'LIMIT' && (
-          <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} placeholder="Limit Price" style={{ padding: '8px' }} />
+          <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} placeholder="Limit Price" aria-label="Limit price" />
         )}
-        <button type="submit" disabled={!isHydrated || isSaving} style={{ padding: '8px 20px', cursor: 'pointer', backgroundColor: side === 'BUY' ? '#4caf50' : '#f44336', color: '#fff', border: 'none' }}>
+        <button className={`trade-submit ${side === 'BUY' ? 'trade-submit-buy' : 'trade-submit-sell'}`} type="submit" disabled={!isHydrated || isSaving}>
           Submit {side} Order
         </button>
       </form>
 
       <h3>Open Positions</h3>
-      <ul>
+      <ul className="paper-positions-list">
         {Object.entries(summary?.positions || {}).map(([sym, pos]) => (
           <li key={sym}>{sym}: {pos.shares} shares @ Avg Price ${pos.avgPrice}</li>
         ))}
       </ul>
-    </div>
+    </main>
   );
 }

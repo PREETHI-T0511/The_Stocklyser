@@ -2,10 +2,10 @@
 
 .backtester-page {
   min-height: 100vh;
-  background: #0a0e1a;
-  color: #e0e6f0;
+  background: var(--canvas);
+  color: var(--text-primary);
   padding: 80px 24px 48px;
-  font-family: 'Inter', -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ── Header ── */
@@ -16,19 +16,19 @@
 .backtester-header h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin: 0 0 6px;
 }
 .backtester-header .subtitle {
-  color: #8891a8;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 .disclaimer-banner {
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: rgba(92, 18, 32, 0.2);
+  border: 1px solid var(--maroon-border);
   border-radius: 8px;
   padding: 10px 16px;
-  color: #f59e0b;
+  color: var(--negative-soft);
   font-size: 0.8rem;
   margin-top: 14px;
 }
@@ -37,15 +37,15 @@
 .config-card {
   max-width: 1200px;
   margin: 0 auto 28px;
-  background: #131929;
-  border: 1px solid #1e2d45;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 28px;
 }
 .config-card h2 {
   font-size: 1rem;
   font-weight: 600;
-  color: #a0adc0;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 20px;
@@ -60,7 +60,7 @@
   display: block;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #7a889c;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 6px;
@@ -68,10 +68,10 @@
 .config-field input,
 .config-field select {
   width: 100%;
-  background: #0d1526;
-  border: 1px solid #1e2d45;
+  background: #100b0d;
+  border: 1px solid var(--border-maroon);
   border-radius: 8px;
-  color: #e0e6f0;
+  color: var(--text-primary);
   padding: 10px 12px;
   font-size: 0.9rem;
   box-sizing: border-box;
@@ -80,13 +80,13 @@
 .config-field input:focus,
 .config-field select:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--emerald);
 }
-.config-field select option { background: #131929; }
+.config-field select option { background: var(--surface); }
 
 .strategy-params {
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: rgba(6, 78, 59, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
   border-radius: 10px;
   padding: 16px;
   margin-bottom: 20px;
@@ -95,7 +95,7 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #6b7fa8;
+  color: var(--positive);
   margin: 0 0 14px;
 }
 .params-row {
@@ -109,9 +109,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
-  border: none;
+  background: var(--emerald-fill);
+  color: var(--text-primary);
+  border: 1px solid var(--emerald);
   border-radius: 10px;
   padding: 12px 28px;
   font-size: 0.95rem;
@@ -119,7 +119,7 @@
   cursor: pointer;
   transition: all 0.2s;
 }
-.run-btn:hover:not(:disabled) { background: linear-gradient(135deg, #3b82f6, #2563eb); transform: translateY(-1px); }
+.run-btn:hover:not(:disabled) { background: #075d45; transform: none; }
 .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .run-btn .spinner { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -128,11 +128,11 @@
 .backtest-error {
   max-width: 1200px;
   margin: 0 auto 24px;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: rgba(92, 18, 32, 0.2);
+  border: 1px solid var(--maroon-border);
   border-radius: 10px;
   padding: 14px 18px;
-  color: #f87171;
+  color: var(--negative-soft);
   font-size: 0.9rem;
 }
 
@@ -144,7 +144,7 @@
 .results-section h2 {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #c8d5e8;
+  color: var(--text-primary);
   margin: 0 0 20px;
 }
 
@@ -156,8 +156,8 @@
   margin-bottom: 28px;
 }
 .kpi-card {
-  background: #131929;
-  border: 1px solid #1e2d45;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   padding: 18px 16px;
 }
@@ -165,7 +165,7 @@
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #6b7fa8;
+  color: var(--text-muted);
   margin-bottom: 6px;
 }
 .kpi-value {
@@ -175,17 +175,17 @@
 }
 .kpi-value.positive { color: #22c55e; }
 .kpi-value.negative { color: #ef4444; }
-.kpi-value.neutral  { color: #e0e6f0; }
+.kpi-value.neutral  { color: var(--text-primary); }
 .kpi-sub {
   font-size: 0.75rem;
-  color: #556070;
+  color: var(--text-muted);
   margin-top: 3px;
 }
 
 /* Equity chart */
 .chart-card {
-  background: #131929;
-  border: 1px solid #1e2d45;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
@@ -193,7 +193,7 @@
 .chart-card h3 {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #a0adc0;
+  color: var(--text-muted);
   margin: 0 0 16px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -209,7 +209,7 @@
   align-items: center;
   gap: 6px;
   font-size: 0.8rem;
-  color: #8891a8;
+  color: var(--text-muted);
 }
 .legend-dot {
   width: 10px;
@@ -228,7 +228,7 @@
   aspect-ratio: 48 / 17;
 }
 .chart-grid-line {
-  stroke: rgba(136, 145, 168, 0.16);
+  stroke: var(--border-secondary);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -240,13 +240,15 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.strategy-line { stroke: #3b82f6; }
-.benchmark-line { stroke: #f59e0b; stroke-dasharray: 6 4; }
+.strategy-line { stroke: var(--emerald); }
+.benchmark-line { stroke: var(--negative-soft); stroke-dasharray: 6 4; }
+.strategy-legend-dot { background: var(--emerald); }
+.benchmark-legend-dot { background: var(--negative-soft); }
 .chart-dates {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #6b7fa8;
+  color: var(--text-muted);
   font-size: 0.7rem;
   margin-top: 8px;
 }
@@ -254,8 +256,8 @@
 
 /* Trades table */
 .trades-card {
-  background: #131929;
-  border: 1px solid #1e2d45;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
@@ -263,7 +265,7 @@
 .trades-card h3 {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #a0adc0;
+  color: var(--text-muted);
   margin: 0 0 16px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -276,23 +278,23 @@
 .trades-table th {
   text-align: left;
   padding: 8px 12px;
-  color: #6b7fa8;
+  color: var(--text-muted);
   font-weight: 600;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid #1e2d45;
+  border-bottom: 1px solid var(--border-secondary);
 }
 .trades-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #111827;
-  color: #c8d5e8;
+  border-bottom: 1px solid var(--border-secondary);
+  color: var(--text-primary);
   font-feature-settings: 'tnum';
 }
 .trades-table tr:last-child td { border-bottom: none; }
-.trade-buy  { color: #22c55e; font-weight: 600; }
-.trade-sell { color: #f87171; font-weight: 600; }
-.no-trades  { text-align: center; color: #4b5563; padding: 24px; }
+.trade-buy  { color: var(--bullish); font-weight: 600; }
+.trade-sell { color: var(--negative-soft); font-weight: 600; }
+.no-trades  { text-align: center; color: var(--text-muted); padding: 24px; }
 
 /* Benchmark comparison */
 .benchmark-row {
@@ -302,17 +304,17 @@
   margin-bottom: 24px;
 }
 .bench-card {
-  background: #131929;
-  border: 1px solid #1e2d45;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   padding: 20px;
 }
-.bench-card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7fa8; }
+.bench-card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
 .bench-card .value { font-size: 1.6rem; font-weight: 700; margin: 6px 0 4px; }
-.bench-card .sub   { font-size: 0.8rem; color: #556070; }
+.bench-card .sub   { font-size: 0.8rem; color: var(--text-muted); }
 
 @media (max-width: 768px) {
-  .backtester-page { padding: 70px 14px 40px; }
+  .backtester-page { padding: calc(var(--app-shell-height) + 16px) 14px 40px; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .benchmark-row { grid-template-columns: 1fr; }
   .config-grid { grid-template-columns: 1fr 1fr; }

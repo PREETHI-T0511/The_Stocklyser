@@ -19,9 +19,9 @@ body{
     display:flex;
     
     justify-content:space-around;
-    background-color:rgb(238, 238, 238);
+    background-color:var(--surface);
     padding-bottom:5px;
-    font-family: "Playwrite DE SAS", cursive;
+    font-family:var(--font-sans);
     font-optical-sizing: auto;
     /* font-weight: <weight>; */
     font-style: normal;
@@ -31,14 +31,14 @@ body{
 }
 #home{
 padding-top:20px;
-color:#494f52;
+color:var(--text-muted);
 text-decoration: none;;
 }
 #home:hover{
-    color:#b85955;
+    color:var(--positive);
 }
 #header:hover{
-    color:#b85955;
+    color:var(--positive);
     transition:scale(1.1);
     
 }
@@ -46,19 +46,19 @@ text-decoration: none;;
 Link{
     font-size: larger;
     text-decoration: underline;
-    color:#200b97;
+    color:var(--positive);
     
 }
 #LoginTitle{
     padding-bottom:0;
-     font-family: "Playwrite DE SAS", cursive;
+     font-family:var(--font-sans);
      font-optical-sizing: auto;
      /* font-weight: <weight>; */
      font-style: normal;
     font-size:3em;
     margin:0;
     margin-bottom:10px;
-    color:#71797E;
+    color:var(--text-primary);
 }
 #signUpBody{
      padding-left:50px;
@@ -73,11 +73,11 @@ Link{
     gap:50px;
     height:35em;
     padding-bottom:5px;
-    font-family: "Playwrite DE SAS", cursive;
+    font-family:var(--font-sans);
     font-optical-sizing: auto;
     /* font-weight: <weight>; */
     font-style: normal;
-    background-color:#E9CECD;
+    background-color:var(--canvas);
 }
 #loginBody{
     padding:0px;
@@ -91,11 +91,11 @@ Link{
     gap:50px;
     height:35em;
     padding-bottom:5px;
-    font-family: "Playwrite DE SAS", cursive;
+    font-family:var(--font-sans);
     font-optical-sizing: auto;
     /* font-weight: <weight>; */
     font-style: normal;
-    background-color:#E9CECD;
+    background-color:var(--canvas);
 
 }
 #welcome{
@@ -103,14 +103,14 @@ Link{
 }
 #information{
     font-size:1.5em;
-    color:#494f52;
+    color:var(--text-muted);
 }
 #signUp{
     text-decoration: none;
-    color:#200b97;
+    color:var(--positive);
 }
 #fieldset{
-    background-color:rgb(238, 238, 238);
+    background-color:var(--surface);
     border-radius:10px;
     padding:30px;
     padding-left:20px;
@@ -139,13 +139,13 @@ Link{
 }
 #emailLabel,#passLabel,#label_reEnter_passLabel{
     margin-bottom: 15px;;
-    color:#494f52;
+    color:var(--text-muted);
     font-size: 1.3em;
     
 }
 #login_button{
-    background-color:#200b97;
-    color:white;
+    background-color:var(--maroon-fill);
+    color:var(--text-primary);
     /* margin-left:100px;
     margin-top:20px; */
     height:3em;

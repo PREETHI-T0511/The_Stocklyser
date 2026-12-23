@@ -167,21 +167,21 @@ export default function Screener() {
   const evaluatedAlerts = evaluateAlerts(alerts, { JPM: 145.0, AAPL: 175.5 });
 
   return (
-    <div style={{ padding: '20px', backgroundColor: '#181b2a', color: '#fff', borderRadius: '8px' }}>
+    <main className="terminal-page screener-page">
       <h2>Stock Screener &amp; Alert Manager</h2>
       {(!isHydrated || authLoading) && <p aria-live="polite">Loading saved screener state…</p>}
       {!authLoading && !user && <p>Guest mode: watchlist and alerts are saved only in this browser.</p>}
       {isSaving && <p aria-live="polite">Saving screener state…</p>}
-      {error && <div role="alert" style={{ color: '#ff8d72', marginBottom: '12px' }}>{error}</div>}
+      {error && <div role="alert" className="terminal-error">{error}</div>}
 
-      <div style={{ display: 'flex', gap: '15px', marginBottom: '20px', backgroundColor: '#22273b', padding: '15px', borderRadius: '6px' }}>
+      <div className="screener-filter-bar">
         <label>
           Max P/E:
-          <input type="number" value={maxPE} onChange={(event) => setMaxPE(event.target.value)} style={{ marginLeft: '8px', width: '70px', padding: '4px' }} />
+          <input type="number" value={maxPE} onChange={(event) => setMaxPE(event.target.value)} />
         </label>
         <label>
           Sector:
-          <select value={sector} onChange={(event) => setSector(event.target.value)} style={{ marginLeft: '8px', padding: '4px' }}>
+          <select value={sector} onChange={(event) => setSector(event.target.value)}>
             <option value="ALL">All Sectors</option>
             <option value="Technology">Technology</option>
             <option value="Financials">Financials</option>
@@ -191,28 +191,31 @@ export default function Screener() {
       </div>
 
       <h3>Filtered Universe ({filtered.length} matches)</h3>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '25px' }}>
+      <div className="screener-table-wrap">
+      <table className="screener-table">
         <thead>
-          <tr style={{ textAlign: 'left', borderBottom: '1px solid #444' }}>
+          <tr>
             <th>Symbol</th><th>Name</th><th>Sector</th><th>P/E</th><th>Market Cap ($B)</th><th>RSI</th>
           </tr>
         </thead>
         <tbody>
           {filtered.map((stock) => (
-            <tr key={stock.symbol} style={{ borderBottom: '1px solid #333' }}>
+            <tr key={stock.symbol}>
               <td>{stock.symbol}</td><td>{stock.name}</td><td>{stock.sector}</td><td>{stock.peRatio}</td><td>${stock.marketCap}B</td><td>{stock.rsi}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
 
       <h3>Watchlist</h3>
-      <form onSubmit={addWatchlistSymbol} style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+      <form className="screener-form" onSubmit={addWatchlistSymbol}>
         <input aria-label="Watchlist symbol" value={watchlistInput} onChange={(event) => setWatchlistInput(event.target.value)} placeholder="Ticker symbol" />
-        <button type="submit" disabled={!isHydrated || isSaving}>Add symbol</button>
+        <button className="terminal-button-positive" type="submit" disabled={!isHydrated || isSaving}>Add symbol</button>
       </form>
+      <div className="screener-watchlist">
       {watchlist.map((symbol) => (
-        <div key={symbol} style={{ marginBottom: '6px' }}>
+        <div className="watchlist-symbol" key={symbol}>
           {symbol}{' '}
           <button type="button" disabled={!isHydrated || isSaving} onClick={() => persistState({
             alerts,
@@ -222,31 +225,31 @@ export default function Screener() {
           </button>
         </div>
       ))}
+      </div>
 
       <h3>Price Alerts</h3>
-      <form onSubmit={addAlert} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+      <form className="screener-form" onSubmit={addAlert}>
         <input aria-label="Alert symbol" value={alertSymbol} onChange={(event) => setAlertSymbol(event.target.value.toUpperCase())} placeholder="Ticker" required />
         <select aria-label="Alert condition" value={alertCondition} onChange={(event) => setAlertCondition(event.target.value)}>
           <option value="ABOVE">Above</option>
           <option value="BELOW">Below</option>
         </select>
         <input aria-label="Alert target price" type="number" min="0.01" step="0.01" value={alertTarget} onChange={(event) => setAlertTarget(event.target.value)} placeholder="Target price" required />
-        <button type="submit" disabled={!isHydrated || isSaving}>Add alert</button>
+        <button className="terminal-button-positive" type="submit" disabled={!isHydrated || isSaving}>Add alert</button>
       </form>
       {evaluatedAlerts.map((alert) => (
-        <div key={alert.id} style={{ padding: '10px', backgroundColor: alert.triggered ? '#4a1525' : '#1d2238', borderRadius: '4px', marginBottom: '8px' }}>
+        <div className={`screener-alert-card ${alert.triggered ? 'triggered' : ''}`} key={alert.id}>
           <strong>{alert.symbol}</strong> when price is {alert.condition} ${alert.targetPrice} | Current: ${alert.currentPrice}
-          {alert.triggered && <span style={{ color: '#ff4d6d', marginLeft: '10px', fontWeight: 'bold' }}>[ALERT TRIGGERED]</span>}
+          {alert.triggered && <span className="alert-triggered">[ALERT TRIGGERED]</span>}
           <button
             type="button"
             disabled={!isHydrated || isSaving}
             onClick={() => persistState({ alerts: alerts.filter((item) => item.id !== alert.id), watchlist })}
-            style={{ marginLeft: '10px' }}
           >
             Remove
           </button>
         </div>
       ))}
-    </div>
+    </main>
   );
 }

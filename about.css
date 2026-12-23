@@ -12,7 +12,7 @@
     justify-content:space-around;
     background-color:rgb(238, 238, 238);
     padding-bottom:5px;
-    font-family: "Playwrite DE SAS", cursive;
+    font-family:var(--font-sans);
     font-optical-sizing: auto;
     /* font-weight: <weight>; */
     font-style: normal;

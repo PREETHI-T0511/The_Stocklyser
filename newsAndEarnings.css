@@ -2,10 +2,10 @@
 
 .news-earnings-container {
   min-height: calc(100vh - 80px);
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--canvas);
+  color: var(--text-primary);
   padding: 90px 24px 60px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
   box-sizing: border-box;
 }
 
@@ -27,18 +27,18 @@
 
 .news-title p {
   margin: 6px 0 0;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
 /* Sentiment Summary Ribbon */
 .sentiment-overview-card {
-  background: linear-gradient(145deg, #1e293b, #172033);
-  border: 1px solid #334155;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
 }
 
 .sentiment-overview-header {
@@ -82,7 +82,7 @@
 .sentiment-bar-track {
   height: 12px;
   border-radius: 6px;
-  background-color: #0f172a;
+  background-color: #100b0d;
   display: flex;
   overflow: hidden;
   margin-bottom: 12px;
@@ -114,8 +114,8 @@
 }
 
 .article-card {
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -127,11 +127,11 @@
 
 .article-card:hover {
   transform: translateY(-2px);
-  border-color: #64748b;
+  border-color: var(--maroon-border);
 }
 
 .article-headline {
-  color: #f8fafc;
+  color: var(--text-primary);
   text-decoration: none;
   font-size: 1.1rem;
   font-weight: 700;
@@ -140,7 +140,7 @@
 }
 
 .article-headline:hover {
-  color: #38bdf8;
+  color: var(--positive);
 }
 
 .article-meta-row {
@@ -150,7 +150,7 @@
   flex-wrap: wrap;
   gap: 10px;
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .article-sentiment-pill {
@@ -183,19 +183,19 @@
 }
 
 .keyword-tag {
-  background-color: #0f172a;
-  border: 1px solid #334155;
-  color: #94a3b8;
+  background-color: #100b0d;
+  border: 1px solid var(--border-maroon);
+  color: var(--text-muted);
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.75rem;
-  font-family: monospace;
+  font-family: var(--font-sans);
 }
 
 /* Earnings Dashboard Styles */
 .upcoming-earnings-card {
-  background: linear-gradient(135deg, #1e293b, #1e1b4b);
-  border: 1px solid #4338ca;
+  background: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 24px;
   margin-bottom: 24px;
@@ -203,9 +203,9 @@
 
 .upcoming-badge {
   display: inline-block;
-  background-color: rgba(99, 102, 241, 0.2);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  background-color: rgba(92, 18, 32, 0.22);
+  color: var(--negative-soft);
+  border: 1px solid var(--maroon-border);
   padding: 3px 10px;
   border-radius: 6px;
   font-size: 0.75rem;
@@ -224,8 +224,8 @@
 }
 
 .beat-rate-card {
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 14px;
   padding: 20px;
   margin-bottom: 24px;
@@ -243,12 +243,12 @@
 .beat-stat-val {
   font-size: 2rem;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--positive);
 }
 
 .beat-stat-label {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-weight: 600;
   text-transform: uppercase;
 }

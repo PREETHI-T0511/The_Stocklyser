@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   createChart,
   ColorType,
@@ -17,7 +18,7 @@ import {
 } from './indicators.js';
 import './stockDashboard.css';
 
-const POPULAR_TICKERS = ['AAPL', 'NVDA', 'MSFT', 'TSLA', 'GOOGL', 'AMZN', 'SPY', 'QQQ'];
+const WATCHLIST_SYMBOLS = ['AAPL', 'NVDA', 'MSFT', 'TSLA', 'SPY'];
 
 const TIMEFRAMES = [
   { label: '1D', range: '1d', interval: '5m' },
@@ -59,11 +60,10 @@ function addHistogramSeries(chart, options) {
 }
 
 export default function StockDashboard() {
-  const [symbol, setSymbol] = useState('AAPL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
-  const [searchCachedAt, setSearchCachedAt] = useState(null);
-  const [isSearching, setIsSearching] = useState(false);
+  const [searchParams] = useSearchParams();
+  const [symbol, setSymbol] = useState(
+    () => searchParams.get('symbol')?.trim().toUpperCase() || 'AAPL',
+  );
   const [timeframe, setTimeframe] = useState(TIMEFRAMES[2]); // Default 1M
   const [chartType, setChartType] = useState('candlestick'); // 'candlestick' | 'line'
 
@@ -75,6 +75,8 @@ export default function StockDashboard() {
   const [showBollinger, setShowBollinger] = useState(false);
   const [showVolume, setShowVolume] = useState(true);
   const [showRSI, setShowRSI] = useState(false);
+  const [showMACD, setShowMACD] = useState(false);
+  const [watchlistQuotes, setWatchlistQuotes] = useState([]);
 
   // Data States
   const [chartData, setChartData] = useState(null);
@@ -86,8 +88,10 @@ export default function StockDashboard() {
   // Chart DOM Refs
   const chartContainerRef = useRef(null);
   const rsiContainerRef = useRef(null);
+  const macdContainerRef = useRef(null);
   const chartInstanceRef = useRef(null);
   const rsiChartInstanceRef = useRef(null);
+  const macdChartInstanceRef = useRef(null);
 
   // Fetch Chart & Quote Data
   const fetchData = async (sym, tf) => {
@@ -111,29 +115,34 @@ export default function StockDashboard() {
     fetchData(symbol, timeframe);
   }, [symbol, timeframe]);
 
-  // Symbol Autocomplete Search
   useEffect(() => {
-    if (!searchQuery.trim() || searchQuery.trim().length < 1) {
-      setSearchResults([]);
-      setSearchCachedAt(null);
-      return;
-    }
+    const requestedSymbol = searchParams.get('symbol')?.trim().toUpperCase();
+    if (requestedSymbol) setSymbol(requestedSymbol);
+  }, [searchParams]);
 
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const result = await fetchApi(`/api/market/search?q=${encodeURIComponent(searchQuery)}`);
-        setSearchResults(result.results);
-        setSearchCachedAt(result.stale ? result.cachedAt : null);
-      } catch (err) {
-        console.error('Search error:', err);
-      } finally {
-        setIsSearching(false);
+  useEffect(() => {
+    let active = true;
+    const loadWatchlist = async () => {
+      const results = await Promise.allSettled(WATCHLIST_SYMBOLS.map(async (watchSymbol) => {
+        const data = await fetchApi(
+          `/api/market/chart/${encodeURIComponent(watchSymbol)}?range=1d&interval=5m`,
+        );
+        return { symbol: watchSymbol, ...data.meta };
+      }));
+      if (active) {
+        setWatchlistQuotes(results
+          .filter((result) => result.status === 'fulfilled')
+          .map((result) => result.value));
       }
-    }, 300);
+    };
 
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
+    loadWatchlist();
+    const intervalId = setInterval(loadWatchlist, 60000);
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, []);
 
   // Main Chart Rendering Effect
   useEffect(() => {
@@ -152,21 +161,22 @@ export default function StockDashboard() {
       width: container.clientWidth,
       height: 520,
       layout: {
-        background: { type: ColorType.Solid, color: '#131722' },
-        textColor: '#94a3b8',
+        background: { type: ColorType.Solid, color: '#080909' },
+        textColor: '#9ca3af',
+        fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
       },
       grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.04)' },
+        vertLines: { color: '#1e2421' },
+        horzLines: { color: '#1e2421' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
       },
       rightPriceScale: {
-        borderColor: '#334155',
+        borderColor: '#3a141c',
       },
       timeScale: {
-        borderColor: '#334155',
+        borderColor: '#3a141c',
         timeVisible: timeframe.interval.includes('m'),
         secondsVisible: false,
       },
@@ -180,15 +190,15 @@ export default function StockDashboard() {
       mainSeries = addCandlestickSeries(chart, {
         upColor: '#22c55e',
         downColor: '#ef4444',
-        borderUpColor: '#22c55e',
+        borderUpColor: '#10b981',
         borderDownColor: '#ef4444',
-        wickUpColor: '#22c55e',
+        wickUpColor: '#10b981',
         wickDownColor: '#ef4444',
       });
       mainSeries.setData(chartData.candles);
     } else {
       mainSeries = addLineSeries(chart, {
-        color: '#3b82f6',
+        color: '#10b981',
         lineWidth: 2,
       });
       mainSeries.setData(
@@ -199,7 +209,7 @@ export default function StockDashboard() {
     // 2. Volume Series Overlay at bottom
     if (showVolume) {
       const volumeSeries = addHistogramSeries(chart, {
-        color: '#3b82f6',
+        color: '#10b981',
         priceFormat: { type: 'volume' },
         priceScaleId: '', // overlay
       });
@@ -213,7 +223,7 @@ export default function StockDashboard() {
         chartData.candles.map(c => ({
           time: c.time,
           value: c.volume,
-          color: c.close >= c.open ? 'rgba(34, 197, 94, 0.35)' : 'rgba(239, 68, 68, 0.35)',
+          color: c.close >= c.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(239, 68, 68, 0.45)',
         }))
       );
     }
@@ -223,7 +233,7 @@ export default function StockDashboard() {
       const smaData = calculateSMA(chartData.candles, 20);
       if (smaData.length > 0) {
         const smaSeries = addLineSeries(chart, {
-          color: '#38bdf8',
+          color: '#10b981',
           lineWidth: 2,
           title: 'SMA 20',
         });
@@ -235,7 +245,7 @@ export default function StockDashboard() {
       const sma50Data = calculateSMA(chartData.candles, 50);
       if (sma50Data.length > 0) {
         const sma50Series = addLineSeries(chart, {
-          color: '#f59e0b',
+          color: '#22c55e',
           lineWidth: 2,
           title: 'SMA 50',
         });
@@ -247,7 +257,7 @@ export default function StockDashboard() {
       const sma200Data = calculateSMA(chartData.candles, 200);
       if (sma200Data.length > 0) {
         const sma200Series = addLineSeries(chart, {
-          color: '#a855f7',
+          color: '#f87171',
           lineWidth: 2,
           title: 'SMA 200',
         });
@@ -259,7 +269,7 @@ export default function StockDashboard() {
       const emaData = calculateEMA(chartData.candles, 20);
       if (emaData.length > 0) {
         const emaSeries = addLineSeries(chart, {
-          color: '#10b981',
+          color: '#6ee7b7',
           lineWidth: 2,
           title: 'EMA 20',
         });
@@ -270,9 +280,9 @@ export default function StockDashboard() {
     if (showBollinger) {
       const bb = calculateBollingerBands(chartData.candles, 20, 2);
       if (bb.middle.length > 0) {
-        const upperSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Upper' });
-        const midSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.3)', lineWidth: 1, lineStyle: 2, title: 'BB Mid' });
-        const lowerSeries = addLineSeries(chart, { color: 'rgba(6, 182, 212, 0.6)', lineWidth: 1, title: 'BB Lower' });
+        const upperSeries = addLineSeries(chart, { color: '#7a1c2e', lineWidth: 1, title: 'BB Upper' });
+        const midSeries = addLineSeries(chart, { color: '#9ca3af', lineWidth: 1, lineStyle: 2, title: 'BB Mid' });
+        const lowerSeries = addLineSeries(chart, { color: '#7a1c2e', lineWidth: 1, title: 'BB Lower' });
 
         upperSeries.setData(bb.upper);
         midSeries.setData(bb.middle);
@@ -328,20 +338,21 @@ export default function StockDashboard() {
       width: container.clientWidth,
       height: 160,
       layout: {
-        background: { type: ColorType.Solid, color: '#131722' },
-        textColor: '#94a3b8',
+        background: { type: ColorType.Solid, color: '#080909' },
+        textColor: '#9ca3af',
+        fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
       },
       grid: {
-        vertLines: { color: 'rgba(255, 255, 255, 0.04)' },
-        horzLines: { color: 'rgba(255, 255, 255, 0.04)' },
+        vertLines: { color: '#1e2421' },
+        horzLines: { color: '#1e2421' },
       },
       rightPriceScale: {
-        borderColor: '#334155',
+        borderColor: '#3a141c',
         autoScale: false,
         scaleMargins: { top: 0.1, bottom: 0.1 },
       },
       timeScale: {
-        borderColor: '#334155',
+        borderColor: '#3a141c',
         visible: false,
       },
     });
@@ -349,7 +360,7 @@ export default function StockDashboard() {
     rsiChartInstanceRef.current = rsiChart;
 
     const rsiSeries = addLineSeries(rsiChart, {
-      color: '#f43f5e',
+      color: '#10b981',
       lineWidth: 2,
       title: 'RSI (14)',
     });
@@ -359,8 +370,8 @@ export default function StockDashboard() {
 
     // Overbought (70) and Oversold (30) reference lines
     if (rsiData.length > 0) {
-      const line70 = addLineSeries(rsiChart, { color: 'rgba(239, 68, 68, 0.5)', lineWidth: 1, lineStyle: 2 });
-      const line30 = addLineSeries(rsiChart, { color: 'rgba(34, 197, 94, 0.5)', lineWidth: 1, lineStyle: 2 });
+      const line70 = addLineSeries(rsiChart, { color: 'rgba(122, 28, 46, 0.8)', lineWidth: 1, lineStyle: 2 });
+      const line30 = addLineSeries(rsiChart, { color: 'rgba(16, 185, 129, 0.65)', lineWidth: 1, lineStyle: 2 });
       line70.setData(rsiData.map(d => ({ time: d.time, value: 70 })));
       line30.setData(rsiData.map(d => ({ time: d.time, value: 30 })));
     }
@@ -383,6 +394,63 @@ export default function StockDashboard() {
     };
   }, [showRSI, chartData]);
 
+  useEffect(() => {
+    if (!showMACD || !macdContainerRef.current || !chartData?.candles) {
+      if (macdChartInstanceRef.current) {
+        macdChartInstanceRef.current.remove();
+        macdChartInstanceRef.current = null;
+      }
+      return;
+    }
+
+    const container = macdContainerRef.current;
+    if (macdChartInstanceRef.current) macdChartInstanceRef.current.remove();
+
+    const macdChart = createChart(container, {
+      width: container.clientWidth,
+      height: 145,
+      layout: {
+        background: { type: ColorType.Solid, color: '#080909' },
+        textColor: '#9ca3af',
+        fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
+      },
+      grid: {
+        vertLines: { color: '#1e2421' },
+        horzLines: { color: '#1e2421' },
+      },
+      rightPriceScale: { borderColor: '#3a141c' },
+      timeScale: { borderColor: '#3a141c', visible: false },
+    });
+
+    macdChartInstanceRef.current = macdChart;
+    const macdData = calculateMACD(chartData.candles);
+    const histogram = addHistogramSeries(macdChart, { priceFormat: { type: 'price', precision: 2 } });
+    const macdLine = addLineSeries(macdChart, { color: '#10b981', lineWidth: 1, title: 'MACD' });
+    const signalLine = addLineSeries(macdChart, { color: '#f87171', lineWidth: 1, title: 'Signal' });
+    histogram.setData(macdData.map((item) => ({
+      time: item.time,
+      value: item.histogram,
+      color: item.histogram >= 0 ? '#22c55e' : '#ef4444',
+    })));
+    macdLine.setData(macdData.map((item) => ({ time: item.time, value: item.macd })));
+    signalLine.setData(macdData.map((item) => ({ time: item.time, value: item.signal })));
+    macdChart.timeScale().fitContent();
+
+    const handleMacdResize = () => {
+      if (macdContainerRef.current) {
+        macdChart.applyOptions({ width: macdContainerRef.current.clientWidth });
+      }
+    };
+    window.addEventListener('resize', handleMacdResize);
+    return () => {
+      window.removeEventListener('resize', handleMacdResize);
+      if (macdChartInstanceRef.current) {
+        macdChartInstanceRef.current.remove();
+        macdChartInstanceRef.current = null;
+      }
+    };
+  }, [showMACD, chartData]);
+
   const formatNumber = num => {
     if (num == null || isNaN(num)) return '-';
     if (num >= 1e12) return `$${(num / 1e12).toFixed(2)}T`;
@@ -393,276 +461,211 @@ export default function StockDashboard() {
 
   return (
     <div className="stock-dashboard-container">
-      {/* Search & Trending Tickers Bar */}
-      <div className="dashboard-top-bar">
-        <div className="search-section">
-          <div className="search-input-wrapper">
-            <span>🔍</span>
-            <input
-              type="text"
-              placeholder="Search ticker, company or ETF (e.g., AAPL, NVDA)..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            />
-            {isSearching && <span className="loading-spinner" style={{ width: 14, height: 14 }} />}
-          </div>
+      {(error || chartData?.stale) && (
+        <div className={`dashboard-alert ${error ? 'dashboard-alert-error' : ''}`} role="status">
+          {error
+            ? <><span>{error}</span><button type="button" onClick={() => fetchData(symbol, timeframe)}>Retry</button></>
+            : `Showing cached market data from ${new Date(chartData.cachedAt).toLocaleString()}.`}
+        </div>
+      )}
 
-          {searchResults.length > 0 && (
-            <div className="search-dropdown">
-              {searchCachedAt && (
-                <div role="status" className="search-item-name">
-                  Showing cached results from {new Date(searchCachedAt).toLocaleString()}
+      <div className="dashboard-layout">
+        <main className="dashboard-main-column">
+          {quote && (
+            <section className="quote-card">
+              <div className="quote-header">
+                <div className="ticker-identity">
+                  <h1>
+                    {quote.symbol}
+                    <span className="ticker-badge">{quote.exchange}</span>
+                  </h1>
+                  <div className="ticker-company">{quote.name}</div>
                 </div>
-              )}
-              {searchResults.map(item => (
-                <div
-                  key={item.symbol}
-                  className="search-item"
-                  onClick={() => {
-                    setSymbol(item.symbol);
-                    setSearchQuery('');
-                    setSearchResults([]);
-                  }}
-                >
-                  <span className="search-item-symbol">{item.symbol}</span>
-                  <span className="search-item-name">{item.name} ({item.exchange})</span>
+                <div className="price-display">
+                  <h2 className="current-price">${Number(quote.price || 0).toFixed(2)}</h2>
+                  <div className={`price-change ${(quote.change ?? 0) >= 0 ? 'positive' : 'negative'}`}>
+                    {(quote.change ?? 0) >= 0 ? '+' : ''}{Number(quote.change || 0).toFixed(2)}
+                    {' '}({Number(quote.changePercent || 0).toFixed(2)}%)
+                  </div>
                 </div>
-              ))}
-            </div>
+              </div>
+              <div className="metrics-grid">
+                <div className="metric-item">
+                  <span className="metric-label">Previous Close</span>
+                  <span className="metric-value">${Number(quote.previousClose || 0).toFixed(2)}</span>
+                </div>
+                <div className="metric-item">
+                  <span className="metric-label">Day Range</span>
+                  <span className="metric-value">${Number(quote.dayLow || 0).toFixed(2)} – ${Number(quote.dayHigh || 0).toFixed(2)}</span>
+                </div>
+                <div className="metric-item">
+                  <span className="metric-label">52-Week Range</span>
+                  <span className="metric-value">${Number(quote.fiftyTwoWeekLow || 0).toFixed(2)} – ${Number(quote.fiftyTwoWeekHigh || 0).toFixed(2)}</span>
+                </div>
+                <div className="metric-item">
+                  <span className="metric-label">Volume</span>
+                  <span className="metric-value">{formatNumber(quote.volume)}</span>
+                </div>
+                <div className="metric-item">
+                  <span className="metric-label">Feed</span>
+                  <span className="metric-value data-feed-value">Live / delayed</span>
+                </div>
+              </div>
+            </section>
           )}
-        </div>
 
-        {/* Quick Select Chips */}
-        <div className="quick-chips-wrapper">
-          <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>TRENDING:</span>
-          {POPULAR_TICKERS.map(sym => (
-            <button
-              key={sym}
-              className={`quick-chip ${symbol === sym ? 'active' : ''}`}
-              onClick={() => setSymbol(sym)}
-            >
-              {sym}
-            </button>
-          ))}
-        </div>
-      </div>
+          <section className="chart-panel">
+            <div className="chart-controls-bar">
+              <div className="controls-group timeframe-controls" aria-label="Chart timeframe">
+                {TIMEFRAMES.map((tf) => (
+                  <button
+                    type="button"
+                    key={tf.label}
+                    className={`btn-toggle ${timeframe.label === tf.label ? 'active' : ''}`}
+                    aria-pressed={timeframe.label === tf.label}
+                    onClick={() => setTimeframe(tf)}
+                  >
+                    {tf.label}
+                  </button>
+                ))}
+              </div>
 
-      {/* Error Banner */}
-      {error && (
-        <div className="error-banner">
-          <p>⚠️ {error}</p>
-          <button onClick={() => fetchData(symbol, timeframe)}>Retry Loading</button>
-        </div>
-      )}
-      {chartData?.stale && (
-        <div role="status" className="error-banner">
-          Showing cached market data from {new Date(chartData.cachedAt).toLocaleString()}.
-        </div>
-      )}
+              <div className="controls-group chart-type-controls" aria-label="Chart type">
+                <button
+                  type="button"
+                  className={`btn-toggle ${chartType === 'candlestick' ? 'active' : ''}`}
+                  aria-pressed={chartType === 'candlestick'}
+                  onClick={() => setChartType('candlestick')}
+                >
+                  Candlesticks
+                </button>
+                <button
+                  type="button"
+                  className={`btn-toggle ${chartType === 'line' ? 'active' : ''}`}
+                  aria-pressed={chartType === 'line'}
+                  onClick={() => setChartType('line')}
+                >
+                  Line
+                </button>
+              </div>
 
-      {/* Live Quote Summary Card */}
-      {quote && (
-        <div className="quote-card">
-          <div className="quote-header">
-            <div className="ticker-identity">
-              <h1>
-                {quote.symbol}
-                <span className="ticker-badge">{quote.exchange}</span>
-              </h1>
-              <div className="ticker-company">{quote.name}</div>
-            </div>
-
-            <div className="price-display">
-              <h2 className="current-price">
-                ${Number(quote.price || 0).toFixed(2)}
-              </h2>
-              <div
-                className={`price-change ${(quote.change ?? 0) >= 0 ? 'positive' : 'negative'}`}
-              >
-                {(quote.change ?? 0) >= 0 ? '▲ +' : '▼ '}
-                {Number(quote.change || 0).toFixed(2)} (
-                {Number(quote.changePercent || 0).toFixed(2)}%)
+              <div className="controls-group indicator-controls">
+                <label className={`indicator-checkbox ${showVolume ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showVolume} onChange={(event) => setShowVolume(event.target.checked)} />
+                  Volume
+                </label>
+                <label className={`indicator-checkbox ${showSMA20 ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showSMA20} onChange={(event) => setShowSMA20(event.target.checked)} />
+                  <span className="indicator-badge-dot indicator-emerald" />SMA 20
+                </label>
+                <label className={`indicator-checkbox ${showSMA50 ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showSMA50} onChange={(event) => setShowSMA50(event.target.checked)} />
+                  <span className="indicator-badge-dot indicator-green" />SMA 50
+                </label>
+                <label className={`indicator-checkbox ${showSMA200 ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showSMA200} onChange={(event) => setShowSMA200(event.target.checked)} />
+                  <span className="indicator-badge-dot indicator-crimson" />SMA 200
+                </label>
+                <label className={`indicator-checkbox ${showEMA20 ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showEMA20} onChange={(event) => setShowEMA20(event.target.checked)} />
+                  <span className="indicator-badge-dot indicator-emerald-soft" />EMA 20
+                </label>
+                <label className={`indicator-checkbox ${showBollinger ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showBollinger} onChange={(event) => setShowBollinger(event.target.checked)} />
+                  <span className="indicator-badge-dot indicator-maroon" />Bollinger (20,2)
+                </label>
+                <label className={`indicator-checkbox ${showRSI ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showRSI} onChange={(event) => setShowRSI(event.target.checked)} />
+                  RSI (14)
+                </label>
+                <label className={`indicator-checkbox ${showMACD ? 'checked' : ''}`}>
+                  <input type="checkbox" checked={showMACD} onChange={(event) => setShowMACD(event.target.checked)} />
+                  MACD
+                </label>
               </div>
             </div>
+
+            <div className="chart-wrapper-card">
+              {loading && (
+                <div className="loading-skeleton-container">
+                  <div className="loading-spinner" />
+                  <p>Loading market data for {symbol}...</p>
+                </div>
+              )}
+              {crosshairData && (
+                <div className="chart-legend-overlay">
+                  {crosshairData.open !== undefined ? (
+                    <>
+                      <span>O <b>${crosshairData.open?.toFixed(2)}</b></span>
+                      <span>H <b>${crosshairData.high?.toFixed(2)}</b></span>
+                      <span>L <b>${crosshairData.low?.toFixed(2)}</b></span>
+                      <span>C <b>${crosshairData.close?.toFixed(2)}</b></span>
+                    </>
+                  ) : <span>Close <b>${crosshairData.value?.toFixed(2)}</b></span>}
+                </div>
+              )}
+              <div
+                ref={chartContainerRef}
+                className="chart-canvas-container"
+                style={{ display: loading ? 'none' : 'block' }}
+              />
+              {showRSI && !loading && (
+                <section className="indicator-subpanel">
+                  <h3>RSI (14)</h3>
+                  <div ref={rsiContainerRef} className="rsi-canvas-container" />
+                </section>
+              )}
+              {showMACD && !loading && (
+                <section className="indicator-subpanel">
+                  <h3>MACD (12, 26, 9)</h3>
+                  <div ref={macdContainerRef} className="macd-canvas-container" />
+                </section>
+              )}
+            </div>
+          </section>
+
+          <div className="disclaimer-card">
+            <span className="disclaimer-label">DATA NOTE</span>
+            <div>
+              Yahoo Finance market data may be delayed up to 15 minutes. Charts and indicators are for research and educational purposes only and do not constitute investment advice.
+            </div>
           </div>
+        </main>
 
-          <div className="metrics-grid">
-            <div className="metric-item">
-              <span className="metric-label">Previous Close</span>
-              <span className="metric-value">${Number(quote.previousClose || 0).toFixed(2)}</span>
-            </div>
-            <div className="metric-item">
-              <span className="metric-label">Day Range</span>
-              <span className="metric-value">
-                ${Number(quote.dayLow || 0).toFixed(2)} - ${Number(quote.dayHigh || 0).toFixed(2)}
-              </span>
-            </div>
-            <div className="metric-item">
-              <span className="metric-label">52-Week Range</span>
-              <span className="metric-value">
-                ${Number(quote.fiftyTwoWeekLow || 0).toFixed(2)} - ${Number(quote.fiftyTwoWeekHigh || 0).toFixed(2)}
-              </span>
-            </div>
-            <div className="metric-item">
-              <span className="metric-label">Volume</span>
-              <span className="metric-value">{formatNumber(quote.volume)}</span>
-            </div>
-            <div className="metric-item">
-              <span className="metric-label">Data Feed</span>
-              <span className="metric-value" style={{ color: '#22c55e', fontSize: '0.85rem' }}>
-                🟢 Real-time / 15m
-              </span>
-            </div>
+        <aside className="watchlist-card">
+          <div className="watchlist-heading">
+            <h2>WATCHLIST</h2>
+            <span>{watchlistQuotes.length} symbols</span>
           </div>
-        </div>
-      )}
-
-      {/* Interactive Controls Bar */}
-      <div className="chart-controls-bar">
-        {/* Timeframe Selector */}
-        <div className="controls-group">
-          <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>TIMEFRAME:</span>
-          {TIMEFRAMES.map(tf => (
-            <button
-              key={tf.label}
-              className={`btn-toggle ${timeframe.label === tf.label ? 'active' : ''}`}
-              onClick={() => setTimeframe(tf)}
-            >
-              {tf.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Chart Style Toggle */}
-        <div className="controls-group">
-          <button
-            className={`btn-toggle ${chartType === 'candlestick' ? 'active' : ''}`}
-            onClick={() => setChartType('candlestick')}
-          >
-            📊 Candlesticks
-          </button>
-          <button
-            className={`btn-toggle ${chartType === 'line' ? 'active' : ''}`}
-            onClick={() => setChartType('line')}
-          >
-            📈 Line
-          </button>
-        </div>
-
-        {/* Technical Indicators */}
-        <div className="controls-group">
-          <label className={`indicator-checkbox ${showVolume ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showVolume}
-              onChange={e => setShowVolume(e.target.checked)}
-            />
-            Volume
-          </label>
-
-          <label className={`indicator-checkbox ${showSMA20 ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showSMA20}
-              onChange={e => setShowSMA20(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#38bdf8' }} />
-            SMA 20
-          </label>
-
-          <label className={`indicator-checkbox ${showSMA50 ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showSMA50}
-              onChange={e => setShowSMA50(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#f59e0b' }} />
-            SMA 50
-          </label>
-
-          <label className={`indicator-checkbox ${showSMA200 ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showSMA200}
-              onChange={e => setShowSMA200(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#a855f7' }} />
-            SMA 200
-          </label>
-
-          <label className={`indicator-checkbox ${showEMA20 ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showEMA20}
-              onChange={e => setShowEMA20(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#10b981' }} />
-            EMA 20
-          </label>
-
-          <label className={`indicator-checkbox ${showBollinger ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showBollinger}
-              onChange={e => setShowBollinger(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#06b6d4' }} />
-            Bollinger (20,2)
-          </label>
-
-          <label className={`indicator-checkbox ${showRSI ? 'checked' : ''}`}>
-            <input
-              type="checkbox"
-              checked={showRSI}
-              onChange={e => setShowRSI(e.target.checked)}
-            />
-            <span className="indicator-badge-dot" style={{ backgroundColor: '#f43f5e' }} />
-            RSI (14)
-          </label>
-        </div>
-      </div>
-
-      {/* Chart Canvas Card */}
-      <div className="chart-wrapper-card">
-        {loading && (
-          <div className="loading-skeleton-container">
-            <div className="loading-spinner" />
-            <p style={{ color: '#94a3b8' }}>Streaming real market quotes for {symbol}...</p>
-          </div>
-        )}
-
-        {crosshairData && (
-          <div className="chart-legend-overlay">
-            {crosshairData.open !== undefined ? (
-              <>
-                <span>O: <b>${crosshairData.open?.toFixed(2)}</b></span>
-                <span>H: <b>${crosshairData.high?.toFixed(2)}</b></span>
-                <span>L: <b>${crosshairData.low?.toFixed(2)}</b></span>
-                <span>C: <b>${crosshairData.close?.toFixed(2)}</b></span>
-              </>
-            ) : (
-              <span>Close: <b>${crosshairData.value?.toFixed(2)}</b></span>
-            )}
-          </div>
-        )}
-
-        <div
-          ref={chartContainerRef}
-          className="chart-canvas-container"
-          style={{ display: loading ? 'none' : 'block' }}
-        />
-
-        {showRSI && !loading && (
-          <div ref={rsiContainerRef} className="rsi-canvas-container" />
-        )}
-      </div>
-
-      {/* Regulatory & Market Compliance Disclaimer */}
-      <div className="disclaimer-card">
-        <span>ℹ️</span>
-        <div>
-          <b>Market Data & Analytical Disclosure:</b> Real-time and historical equity data are retrieved via live Yahoo Finance market endpoints. Market data may be delayed up to 15 minutes in compliance with exchange terms. Stocklyser provides technical charting, indicators, and analytical modeling exclusively for research and educational purposes. Nothing on this platform constitutes financial or investment advice.
-        </div>
+          <table className="watchlist-table">
+            <thead>
+              <tr><th>Symbol</th><th>Last</th><th>Change %</th><th>Change $</th></tr>
+            </thead>
+            <tbody>
+              {WATCHLIST_SYMBOLS.map((watchSymbol) => {
+                const item = watchlistQuotes.find((entry) => entry.symbol === watchSymbol);
+                const positive = (item?.change ?? 0) >= 0;
+                return (
+                  <tr
+                    key={watchSymbol}
+                    className={symbol === watchSymbol ? 'selected' : ''}
+                    onClick={() => setSymbol(watchSymbol)}
+                  >
+                    <td>{watchSymbol}</td>
+                    <td>{item ? `$${Number(item.price || 0).toFixed(2)}` : '—'}</td>
+                    <td className={item ? (positive ? 'positive' : 'negative') : ''}>
+                      {item ? `${positive ? '+' : ''}${Number(item.changePercent || 0).toFixed(2)}%` : '—'}
+                    </td>
+                    <td className={item ? (positive ? 'positive' : 'negative') : ''}>
+                      {item ? `${positive ? '+' : ''}${Number(item.change || 0).toFixed(2)}` : '—'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="watchlist-footnote">Select a symbol to load its chart.</p>
+        </aside>
       </div>
     </div>
   );

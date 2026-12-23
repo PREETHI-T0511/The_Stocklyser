@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchApi } from './api.js';
+import './newsAndEarnings.css';
 
 export default function NewsAndEarnings({ symbol = 'AAPL' }) {
   const [data, setData] = useState(null);
@@ -20,46 +21,50 @@ export default function NewsAndEarnings({ symbol = 'AAPL' }) {
     fetchSentiment();
   }, [symbol]);
 
-  if (loading) return <p style={{ color: '#fff' }}>Loading news & sentiment data...</p>;
-  if (!data) return null;
+  if (loading) return <main className="terminal-page news-earnings-container">Loading news &amp; sentiment data...</main>;
+  if (!data) return <main className="terminal-page news-earnings-container">No news data is available.</main>;
+
+  const sentimentTone = data.overallSentiment?.toLowerCase();
 
   return (
-    <div style={{ padding: '20px', backgroundColor: '#1e1e2f', color: '#fff', borderRadius: '8px' }}>
-      <h2>News Sentiment & Earnings Summary ({data.symbol})</h2>
+    <main className="terminal-page news-earnings-container">
+      <header className="news-header">
+        <div className="news-title">
+          <h1>News Sentiment &amp; Earnings Summary</h1>
+          <p>{data.symbol} · News flow and upcoming earnings context</p>
+        </div>
+        <span className={`sentiment-badge-large ${sentimentTone}`}>
+          {data.overallSentiment} · {data.overallScore}
+        </span>
+      </header>
 
-      <div style={{ marginBottom: '20px', padding: '15px', backgroundColor: '#2a2a40', borderRadius: '6px' }}>
-        <h3>Overall Sentiment Score: {data.overallScore} ({data.overallSentiment})</h3>
+      <section className="sentiment-overview-card">
+        <div className="sentiment-overview-header">
+          <h2>Upcoming Earnings</h2>
+        </div>
         <p>
           Upcoming Earnings Report Date: <strong>{data.upcomingEarnings.reportDate}</strong> | Est. EPS:{' '}
           <strong>{data.upcomingEarnings.estimatedEPS}</strong>
         </p>
-      </div>
+      </section>
 
-      <h3>Recent Headlines</h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <h2 className="news-section-heading">Recent Headlines</h2>
+      <div className="news-articles-grid">
         {data.articles.map((item) => (
-          <div
+          <article
             key={item.id}
-            style={{
-              padding: '12px',
-              backgroundColor: '#27293d',
-              borderRadius: '6px',
-              borderLeft: `5px solid ${
-                item.sentimentLabel === 'Bullish'
-                  ? '#00f2c3'
-                  : item.sentimentLabel === 'Bearish'
-                  ? '#ff8d72'
-                  : '#e14eca'
-              }`,
-            }}
+            className={`article-card sentiment-${item.sentimentLabel.toLowerCase()}`}
           >
-            <p style={{ margin: 0, fontWeight: 'bold' }}>{item.headline}</p>
-            <small style={{ color: '#888' }}>
-              {item.source} • {item.publishedAt} | Sentiment: {item.sentimentLabel} ({item.sentimentScore})
-            </small>
-          </div>
+            <p className="article-headline">{item.headline}</p>
+            <div className="article-meta-row">
+              <span>{item.source} · {item.publishedAt}</span>
+              <span className={`article-sentiment-pill ${item.sentimentLabel.toLowerCase()}`}>
+                {item.sentimentLabel} ({item.sentimentScore})
+              </span>
+            </div>
+          </article>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

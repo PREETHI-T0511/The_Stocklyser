@@ -21,6 +21,7 @@ import Gold from './gold';
 import Silver from './silver';
 import Bitcoin from './Bitcoin';
 import './style.css';
+import './terminal-theme.css';
 
 function RenderAll() {
   return (

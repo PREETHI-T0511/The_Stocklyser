@@ -17,12 +17,12 @@ export class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '30px', backgroundColor: '#2a0e17', color: '#ff4d6d', borderRadius: '8px', border: '1px solid #800f2f', margin: '20px 0' }}>
+        <div style={{ padding: '30px', backgroundColor: 'var(--surface)', color: 'var(--negative-soft)', borderRadius: 'var(--surface-radius)', border: '1px solid var(--maroon-border)', margin: '20px 0' }}>
           <h2>Something went wrong loading this section.</h2>
-          <p style={{ color: '#ccc' }}>{this.state.error?.toString() || 'An unexpected error occurred.'}</p>
+          <p style={{ color: 'var(--text-muted)' }}>{this.state.error?.toString() || 'An unexpected error occurred.'}</p>
           <button 
             onClick={() => this.setState({ hasError: false, error: null })} 
-            style={{ padding: '8px 16px', backgroundColor: '#e14eca', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', marginTop: '10px' }}
+            style={{ padding: '8px 16px', backgroundColor: 'var(--emerald-fill)', color: 'var(--text-primary)', border: '1px solid var(--emerald)', borderRadius: 'var(--surface-radius)', cursor: 'pointer', marginTop: '10px' }}
           >
             Try Again
           </button>

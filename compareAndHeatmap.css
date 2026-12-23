@@ -2,8 +2,8 @@
 
 .compare-page-container {
   min-height: calc(100vh - 80px);
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--canvas);
+  color: var(--text-primary);
   padding: 90px 24px 60px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   box-sizing: border-box;
@@ -27,15 +27,15 @@
 
 .compare-title p {
   margin: 4px 0 0;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
 /* Tab Switcher */
 .main-mode-tabs {
   display: flex;
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
@@ -44,7 +44,7 @@
 .main-mode-tab {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   padding: 8px 18px;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -54,18 +54,18 @@
 }
 
 .main-mode-tab:hover {
-  color: #f8fafc;
+  color: var(--text-primary);
 }
 
 .main-mode-tab.active {
-  background-color: #3b82f6;
-  color: #ffffff;
+  background-color: var(--emerald-fill);
+  color: var(--positive);
 }
 
 /* Ticker Selection Bar */
 .ticker-select-card {
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 20px;
@@ -84,8 +84,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: #0f172a;
-  border: 1px solid #334155;
+  background-color: var(--canvas);
+  border: 1px solid var(--border-maroon);
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -107,7 +107,7 @@
 .ticker-pill-remove {
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 0;
   font-size: 1rem;
@@ -116,7 +116,7 @@
 }
 
 .ticker-pill-remove:hover {
-  color: #ef4444;
+  color: var(--negative);
 }
 
 .presets-and-search-row {
@@ -135,9 +135,9 @@
 }
 
 .preset-chip-btn {
-  background-color: #0f172a;
-  border: 1px solid #334155;
-  color: #94a3b8;
+  background-color: var(--canvas);
+  border: 1px solid var(--border-maroon);
+  color: var(--text-muted);
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 0.8rem;
@@ -147,8 +147,8 @@
 }
 
 .preset-chip-btn:hover {
-  border-color: #3b82f6;
-  color: #f8fafc;
+  border-color: var(--emerald);
+  color: var(--text-primary);
 }
 
 /* Timeframe Bar */
@@ -158,16 +158,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px 12px 0 0;
   padding: 12px 20px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--border-secondary);
 }
 
 .chart-stage-card {
-  background-color: #131722;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-top: none;
   border-radius: 0 0 12px 12px;
   position: relative;
@@ -182,8 +182,8 @@
 
 /* Performance Table */
 .metrics-table-card {
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: var(--surface);
+  border: 1px solid var(--border-maroon);
   border-radius: 12px;
   overflow-x: auto;
   margin-bottom: 24px;
@@ -197,14 +197,14 @@
 }
 
 .compare-table th {
-  background-color: #172033;
-  color: #94a3b8;
+  background-color: var(--surface-raised);
+  color: var(--text-muted);
   font-weight: 700;
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 0.5px;
   padding: 14px 18px;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid var(--border-secondary);
 }
 
 .compare-table td {

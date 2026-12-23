@@ -10,26 +10,27 @@
     display:flex;
     
     justify-content:space-around;
-    background-color:rgb(238, 238, 238);
+    background-color:var(--surface);
     padding-bottom:20px;
-    font-family: "Playwrite DE SAS", cursive;
+    font-family:var(--font-sans);
     font-optical-sizing: auto;
     /* font-weight: <weight>; */
     font-style: normal;
 }
 #termsBody,#AboutUsBody{
-    background-color:#E9CECD;
-    padding-top:200px;
-    height:800px;
- padding-left:400px;
-    padding-right:400px;}
-#termsBody{
-    min-height:calc(100vh - 70px);
+    min-height:calc(100vh - var(--app-shell-height));
     height:auto;
-    padding:100px 24px 40px;
+    color:var(--text-primary);
+    background-color:var(--canvas);
+    box-sizing:border-box;
+}
+#termsBody{
+    padding:calc(var(--app-shell-height) + 24px) 24px 40px;
     display:flex;
     justify-content:center;
-    box-sizing:border-box;
+}
+#AboutUsBody{
+    padding:calc(var(--app-shell-height) + 24px) 24px 40px;
 }
 #termsBody #content{
     width:min(100%, 600px);
@@ -37,18 +38,20 @@
     text-align:center;
 }
 #content,#about_content{
-    background-color: rgb(238, 238, 238);
+    background-color: var(--surface);
     padding:20px;
     border-radius:10px;
-   color:#524f4f;
-   font-family: "Playwrite DE SAS", cursive;
+   color:var(--text-primary);
+   font-family:var(--font-sans);
   font-optical-sizing: auto;
   /* font-weight: <weight>; */
   font-style: normal;
     
 }
 #about_content{
-    height:650px;
+    height:auto;
+    max-width:900px;
+    margin:0 auto;
     font-size:1.1em;
 }
  
