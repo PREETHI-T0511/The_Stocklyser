@@ -1,0 +1,237 @@
+.portfolio-risk {
+  max-width: 1200px;
+  min-height: calc(100vh - 82px);
+  margin: 82px auto 24px;
+  padding: 20px;
+  background: #1a1c23;
+  color: #eef2f8;
+  border: 1px solid #2a2e3a;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.portfolio-risk h2 {
+  margin: 0 0 18px;
+  font-size: 1.25rem;
+  color: #f3f6fc;
+}
+
+.risk-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.risk-metric-card,
+.risk-panel {
+  background: #222530;
+  border: 1px solid #303443;
+  border-radius: 9px;
+}
+
+.risk-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 84px;
+  padding: 14px;
+}
+
+.risk-metric-card small,
+.percentile-card small {
+  color: #a4adbd;
+  font-size: 0.75rem;
+}
+
+.risk-metric-card strong {
+  font-size: 1.35rem;
+  color: #f3f6fc;
+}
+
+.risk-positive { color: #4caf50 !important; }
+.risk-warning { color: #ffb74d !important; }
+.risk-negative { color: #ef7373 !important; }
+
+.risk-panel {
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.risk-panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.risk-panel-heading h3 {
+  margin: 0 0 5px;
+  color: #e6ebf4;
+  font-size: 0.98rem;
+}
+
+.risk-panel-heading p,
+.risk-footnote,
+.risk-demo-note {
+  margin: 0;
+  color: #8e98aa;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.risk-value-chip {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  color: #c8d6ed;
+  background: #2a3141;
+  border-radius: 6px;
+  font-size: 0.75rem;
+}
+
+.risk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.stress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.stress-table th,
+.stress-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid #343846;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stress-table th:first-child,
+.stress-table td:first-child {
+  text-align: left;
+}
+
+.stress-table th {
+  color: #8f9bb0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stress-table tbody tr:last-child td { border-bottom: 0; }
+.stress-table td { color: #d3dae6; }
+.stress-table .risk-negative { color: #ef8585; }
+
+.risk-footnote { margin-top: 10px; }
+
+.horizon-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a4adbd;
+  font-size: 0.75rem;
+}
+
+.horizon-select select {
+  padding: 7px 9px;
+  color: #e8edf5;
+  background: #181b24;
+  border: 1px solid #3a4050;
+  border-radius: 6px;
+}
+
+.projection-percentiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.percentile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  background: #1a1d26;
+  border-radius: 7px;
+}
+
+.percentile-card strong {
+  color: #e9eef7;
+  font-size: 1.08rem;
+}
+
+.percentile-low { border-left: 3px solid #f59e0b; }
+.percentile-mid { border-left: 3px solid #60a5fa; }
+.percentile-high { border-left: 3px solid #34d399; }
+
+.projection-chart-wrap {
+  width: 100%;
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.projection-chart {
+  display: block;
+  width: 100%;
+  min-width: 500px;
+  height: auto;
+  aspect-ratio: 10 / 3;
+}
+
+.projection-range { fill: rgba(96, 165, 250, 0.12); }
+
+.projection-line {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.projection-p10 { stroke: #f59e0b; stroke-dasharray: 5 4; }
+.projection-p50 { stroke: #60a5fa; stroke-width: 2.5; }
+.projection-p90 { stroke: #34d399; stroke-dasharray: 5 4; }
+
+.projection-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  color: #9aa5b7;
+  font-size: 0.7rem;
+}
+
+.projection-legend span:not(.projection-assumptions) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.projection-legend i {
+  width: 12px;
+  height: 2px;
+  display: inline-block;
+}
+
+.legend-p10 { background: #f59e0b; }
+.legend-p50 { background: #60a5fa; }
+.legend-p90 { background: #34d399; }
+.projection-assumptions { margin-left: auto; }
+
+.risk-demo-note {
+  margin-top: 12px;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .portfolio-risk { margin-top: 72px; padding: 14px; }
+  .risk-panel { padding: 12px; }
+  .risk-panel-heading { flex-direction: column; }
+  .risk-value-chip { align-self: flex-start; }
+  .projection-percentiles { gap: 6px; }
+  .percentile-card { padding: 9px 8px; }
+  .percentile-card strong { font-size: 0.92rem; }
+  .projection-assumptions { margin-left: 0; width: 100%; }
+}

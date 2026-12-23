@@ -27,6 +27,7 @@ export default function AppNavbar() {
     { path: '/news', label: '📰 News & Earnings' },
     { path: '/backtest', label: '📉 Backtester' },
     { path: '/paper-trading', label: '💼 Paper Trading' },
+    { path: '/portfolio-risk', label: '🛡️ Portfolio Risk' },
     { path: '/screener', label: '🔎 Screener' },
     { path: '/commodities', label: '🪙 Commodities & Crypto' },
     { path: '/aboutUs', label: 'ℹ️ About Us' },

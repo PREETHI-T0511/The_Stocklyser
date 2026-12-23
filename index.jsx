@@ -9,6 +9,7 @@ import AIResearchAssistant from './AIResearchAssistant';
 import NewsAndEarnings from './NewsAndEarnings';
 import Backtester from './Backtester';
 import PaperTrading from './PaperTrading';
+import PortfolioRisk from './PortfolioRisk';
 import Screener from './Screener';
 import CommoditiesPage from './CommoditiesPage';
 import Homepage from './homepage';
@@ -43,6 +44,7 @@ function RenderAll() {
         {/* Feature 5: Historical Strategy Backtesting */}
         <Route path="/backtest" element={<Backtester />} />
         <Route path="/paper-trading" element={<PaperTrading />} />
+        <Route path="/portfolio-risk" element={<PortfolioRisk />} />
         <Route path="/screener" element={<Screener />} />
 
         {/* Unified Commodities & Digital Assets */}
